@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Kit, M, H, metricUV } from './kit.js';
 import { X, Z, box, at, W, L0, L1 } from './layout.js';
+import { PLAN_B, B_DOOR } from './plan.js';
 
 // Solid walls: [x0, z0, x1, z1]
 export const WALLS = [
@@ -11,7 +12,7 @@ export const WALLS = [
   // west wall, master bedroom
   [.22, 0, .78, .22], [2.77, 0, 4.03, .22], [4.97, 0, 5.76, .22],
   // spine between the bedrooms/kitchen and the living/dining hall
-  [5.76, -.08, 5.98, 5.54], [5.76, 6.66, 5.98, 8.58], [5.76, 9.56, 5.98, 12.4],
+  ...(PLAN_B ? [[5.76, -.08, 5.98, B_DOOR.t0], [5.76, B_DOOR.t1, 5.98, 8.58]] : [[5.76, -.08, 5.98, 5.54], [5.76, 6.66, 5.98, 8.58]]), [5.76, 9.56, 5.98, 12.4],
   // outer north (plan right), gap = main entrance
   [8.83, -.08, 9.05, 6.16], [8.83, 7.26, 9.05, 12.4],
   // balcony door returns
@@ -33,7 +34,7 @@ const OPENINGS = [
   { b: [4.08, 11.96, 5.02, 12.17], sill: 1.08, head: 2.3, win: 'x' },
   { b: [6.3, 1.2, 8.55, 1.38], sill: 0, head: 2.6, slide: true },
   { b: [6.3, 11.02, 8.55, 11.2], sill: 0, head: 2.6, slide: true },
-  { b: [5.76, 5.54, 5.98, 6.66], head: 2.28, arch: true }, { b: [5.76, 8.58, 5.98, 9.56], head: 2.28, arch: true },
+  { b: PLAN_B ? [5.76, B_DOOR.t0, 5.98, B_DOOR.t1] : [5.76, 5.54, 5.98, 6.66], head: 2.28, arch: true }, { b: [5.76, 8.58, 5.98, 9.56], head: 2.28, arch: true },
   { b: [8.83, 6.16, 9.05, 7.26], head: 2.3 },
   { b: [.72, 3.46, 1.62, 3.62], head: 2.28 }, { b: [.76, 8.42, 1.62, 8.6], head: 2.28 },
   { b: [4.95, 8.46, 5.76, 8.6], head: 2.28 }, { b: [3.33, 8.6, 3.48, 9.56], head: 2.28 },
@@ -50,7 +51,7 @@ export const ROOMS = [
 
 const DOORS = [
   { id: 'main', axis: 'z', c: [8.94, 6.16], w: 1.1, t: .22, hinge: 'min', swing: 1, leaf: true, locked: true },
-  { id: 'master', axis: 'z', c: [5.87, 5.54], w: 1.12, t: .22, hinge: 'max', swing: 1, ang: 1.52, flush: true },
+  { id: 'master', axis: 'z', c: PLAN_B ? [5.87, B_DOOR.t0] : [5.87, 5.54], w: PLAN_B ? B_DOOR.t1 - B_DOOR.t0 : 1.12, t: .22, hinge: 'max', swing: 1, ang: 1.52, flush: true },
   { id: 'guest', axis: 'z', c: [3.405, 8.6], w: .96, t: .15, hinge: 'min', swing: -1, ang: 1.5 },
   { id: 'mbath', axis: 'x', c: [.72, 3.54], w: .9, t: .16, hinge: 'min', swing: -1, ang: 1.4 },
   { id: 'gbath', axis: 'x', c: [.76, 8.51], w: .86, t: .18, hinge: 'min', swing: 1, ang: 1.4 },

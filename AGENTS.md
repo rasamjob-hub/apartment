@@ -10,6 +10,12 @@ https://rasamjob-hub.github.io/apartment/
     cp dist/index.html index.html   # REQUIRED: Pages serves the root index.html, not dist/
 Commit both the `src/` change and the new root `index.html`, then push to `main`. Pages redeploys in 1 to 2 minutes.
 
+## Two floor plans
+- The build makes two pages from one source: Plan A at `index.html` and Plan B at `plan-b/index.html` (copy both from `dist/`).
+- Plan B exists because the wall facing the main door is RCC: the master is entered through the builder's own doorway off the living room. `src/plan.js` holds the switch (`PLAN_B`, set by `__PLAN__` in `build.mjs`); walls and doors change in `src/architecture.js`, furniture moves in the `if (PLAN_B)` block after `LIST` in `src/furniture.js`.
+- Each plan saves its design under its own localStorage key.
+- Thick grey walls on the builder's plan are RCC: never cut new openings in them.
+
 ## Rules from the owner (do not break)
 - No structural changes. Walls, window positions and sizes, door openings and removed walls stay as they are (`WALLS`, `OPENINGS`, `DOORS` in `src/architecture.js`). Change furniture, finishes and lighting only, unless the owner asks.
 - Keep the page fully offline: no CDN scripts, no remote images, no fonts from the web. Every texture is painted on a canvas in `src/textures.js`. The one photo is embedded as a data URI in `src/statue.js`.

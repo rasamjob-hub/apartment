@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Kit, M, H } from './kit.js';
 import { rnd, reseed, ARTS } from './textures.js';
 import { artMaterial } from './kit.js';
+import { PLAN_B, B_DOOR } from './plan.js';
 
 const PI = Math.PI, rr = (a, b) => a + (b - a) * rnd();
 
@@ -142,8 +143,8 @@ P.feature = (k) => { // walnut wall with circular recess
   k.tube([[.36, .76, .02], [.28, 1, .05], [.12, 1.22, .04], [.1, 1.45, .05], [-.03, 1.68, .03]], .008, M.twig).tube([[.28, 1, .05], [.36, 1.2, .05], [.34, 1.4, .06]], .005, M.twig)
     .tube([[.12, 1.22, .04], [-.06, 1.34, .06], [-.12, 1.5, .05]], .005, M.twig).tube([[.1, 1.45, .05], [.2, 1.56, .04]], .004, M.twig);
 };
-P.sofa = (k) => {
-  const w = 3.3, arm = .24, mod = (w - 2 * arm) / 3, n = 5;
+P.sofa = (k, v = {}) => {
+  const w = v.w || 3.3, arm = .24, mod = (w - 2 * arm) / 3, n = 5, e = w / 3.3; // a shorter sofa keeps three modules; cushions move in
   k.box(w - .12, .07, .8, M.gap, 0, 0, 0);
   for (let m = 0; m < 3; m++) for (let i = 0; i < n; i++) {
     const cw = mod / n, x = -w / 2 + arm + m * mod + cw * (i + .5);
@@ -151,14 +152,15 @@ P.sofa = (k) => {
   }
   for (const s of [-1, 1]) for (let i = 0; i < 6; i++) k.box(arm, .54, .172, M.sofa, s * (w / 2 - arm / 2), .05, -.41 + i * .164, { r: .065 });
   const pl = (x, z, s, mat, rz, ry = 0) => k.add(pillow(s, s, .17), mat, x, .42 + s / 2, z, { rx: -.3, rz, ry });
-  pl(-1.12, -.16, .5, M.cushion2, .06, .2); pl(-.8, -.04, .46, M.cushion, -.08, .1); pl(.35, -.12, .46, M.cushion, .1, -.1);
-  k.add(drapeOver(.42, .62, .2, .33, .016), M.throw, 1.15, .445, .18); // throw
+  pl(-1.12 * e, -.16, .5, M.cushion2, .06, .2); pl(-.8 * e, -.04, .46, M.cushion, -.08, .1); pl(.35 * e, -.12, .46, M.cushion, .1, -.1);
+  k.add(drapeOver(.42, .62, .2, .33, .016), M.throw, 1.15 * e, .445, .18); // throw
 };
-P.coffee = (k) => { // travertine drum table
-  k.cyl(.43, .43, .07, M.travertine, 0, .3, 0, { seg: 64 }).add(new THREE.TorusGeometry(.43, .0345, 14, 64), M.travertine, 0, .335, 0, { rx: PI / 2 });
-  for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5; k.cyl(.095, .095, .3, M.travertine, Math.cos(a) * .25, 0, Math.sin(a) * .25, { seg: 36 }); }
-  books(k, .2, .37, .1, 2, true, .22); k.ball(.038, M.brass, .17, .46, .1).ball(.03, M.brass, .235, .452, .13); books(k, -.2, .37, .13, 2, true, .24);
-  k.lathe([[0, 0], [.05, 0], [.055, .06], [.05, .15], [.056, .16]], M.amberGlass, -.02, .37, -.14); sprig(k, -.02, .38, -.14, .36, 8, M.leafSoft, .5);
+P.coffee = (k, v = {}) => { // travertine drum table; v.r makes a smaller drum
+  const r = v.r || .43, e = r / .43;
+  k.cyl(r, r, .07, M.travertine, 0, .3, 0, { seg: 64 }).add(new THREE.TorusGeometry(r, .0345, 14, 64), M.travertine, 0, .335, 0, { rx: PI / 2 });
+  for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5; k.cyl(.095 * e, .095 * e, .3, M.travertine, Math.cos(a) * .25 * e, 0, Math.sin(a) * .25 * e, { seg: 36 }); }
+  books(k, .2 * e, .37, .1 * e, 2, true, .22); k.ball(.038, M.brass, .17 * e, .46, .1 * e).ball(.03, M.brass, .235 * e, .452, .13 * e); if (e > .9) books(k, -.2, .37, .13, 2, true, .24);
+  k.lathe([[0, 0], [.05, 0], [.055, .06], [.05, .15], [.056, .16]], M.amberGlass, -.02 * e, .37, -.14 * e); sprig(k, -.02 * e, .38, -.14 * e, .36, 8, M.leafSoft, .5);
 };
 P.rug = (k, v) => {
   const s = v.shape || 'oval';
@@ -173,14 +175,16 @@ P.armchair = (k) => {
 // Linen-panelled wall. Runs from the window column, over the flush door, to just past it.
 P.linenWall = (k, v) => { // TV wall in linen. mode: 'moulded' (framed panels with sweeping quarter arcs) or 'panels' (the original seamed panels)
   const mode = v.mode === 'panels' ? 'panels' : 'moulded', Z0 = 3.87, pane = (a, b, y0, y1) => k.box(b - a - .005, y1 - y0 - .003, .034, M.linen, Z0 - (a + b) / 2, y0, .018);
-  if (mode === 'panels') { k.box(3.35, H, .006, M.gap, Z0 - 3.475, 0, .003).box(.3, H, .006, M.gap, Z0 - 6.29, 0, .003); for (const [a, b] of [[1.8, 2.5], [2.5, 3.4], [3.4, 4.3], [4.3, 5.137], [6.168, 6.44]]) pane(a, b, 0, H); }
+  const [dA, dB] = v.door || [5.137, 6.168], end = v.end || 6.44, [m0, m1, mn] = v.mould || [2.16, 5.1, 4];
+  if (v.door) { for (const [a, b] of [[1.8, dA], [dB, end]]) { k.box(b - a, H, .006, M.gap, Z0 - (a + b) / 2, 0, .003); if (mode === 'moulded') pane(a, b, 0, H); else for (let n = Math.ceil((b - a) / .95), i = 0; i < n; i++) pane(a + (b - a) * i / n, a + (b - a) * (i + 1) / n, 0, H); } }
+  else if (mode === 'panels') { k.box(3.35, H, .006, M.gap, Z0 - 3.475, 0, .003).box(.3, H, .006, M.gap, Z0 - 6.29, 0, .003); for (const [a, b] of [[1.8, 2.5], [2.5, 3.4], [3.4, 4.3], [4.3, 5.137], [6.168, 6.44]]) pane(a, b, 0, H); }
   else for (const [a, b] of [[1.8, 5.137], [6.168, 6.44]]) pane(a, b, 0, H);
-  { const xa = Z0 - 6.168 + .0025, xb = Z0 - 5.137 - .0025, r = (xb - xa) / 2, spr = 2.28 - r, s = new THREE.Shape(); s.moveTo(xa, spr); s.lineTo(xa, H); s.lineTo(xb, H); s.lineTo(xb, spr); s.absarc((xa + xb) / 2, spr, r, 0, PI, false); k.add(new THREE.ExtrudeGeometry(s, { depth: .034, bevelEnabled: false, curveSegments: 40 }).translate(0, 0, .001), M.linen, 0, 0, 0); } // arched head over the bedroom door
+  { const xa = Z0 - dB + .0025, xb = Z0 - dA - .0025, r = (xb - xa) / 2, spr = 2.28 - r, s = new THREE.Shape(); s.moveTo(xa, spr); s.lineTo(xa, H); s.lineTo(xb, H); s.lineTo(xb, spr); s.absarc((xa + xb) / 2, spr, r, 0, PI, false); k.add(new THREE.ExtrudeGeometry(s, { depth: .034, bevelEnabled: false, curveSegments: 40 }).translate(0, 0, .001), M.linen, 0, 0, 0); } // arched head over the bedroom door
   if (mode === 'moulded') {
     const z = .035, yb = .16, yt = 2.62, ext = (sh, d) => new THREE.ExtrudeGeometry(sh, { depth: d, bevelEnabled: true, bevelThickness: .003, bevelSize: .003, bevelSegments: 2, curveSegments: 48 });
     // a bead is a stepped profile, w wide, in the wall's own linen over a soft contact shadow
     const bead = (shape) => { k.add(new THREE.ShapeGeometry(shape(.026), 48), M.mouldShade, 0, 0, z + .0015).add(new THREE.ShapeGeometry(shape(.018), 48), M.mouldShade, 0, 0, z + .0025).add(ext(shape(.011), .006), M.linen, 0, 0, z).add(ext(shape(.004), .014), M.linen, 0, 0, z); };
-    const x0 = Z0 - 5.1, n = 4, pw = (5.1 - 2.16) / n;
+    const x0 = Z0 - m1, n = mn, pw = (m1 - m0) / n;
     for (let q = 0; q < n; q++) {
       const a = x0 + q * pw + .045, b = x0 + (q + 1) * pw - .045, up = q % 2 === 0, rx = b - a, ry = 1.05, cy = up ? 1.42 : 1.5, dir = up ? 1 : -1;
       bead((t) => { const o = new THREE.Shape(), h = new THREE.Path(); o.moveTo(a - t, yb - t); o.lineTo(b + t, yb - t); o.lineTo(b + t, yt + t); o.lineTo(a - t, yt + t); o.closePath(); h.moveTo(a + t, yb + t); h.lineTo(a + t, yt - t); h.lineTo(b - t, yt - t); h.lineTo(b - t, yb + t); h.closePath(); o.holes.push(h); return o; });
@@ -188,7 +192,11 @@ P.linenWall = (k, v) => { // TV wall in linen. mode: 'moulded' (framed panels wi
         for (let i = 0; i <= N; i++) { const c = pt(i, t); i ? o.lineTo(...c) : o.moveTo(...c); } for (let i = N; i >= 0; i--) o.lineTo(...pt(i, -t)); o.closePath(); return o; });
     }
   }
-  k.plane(2.6, 1.7, M.glowDisc, Z0 - 3, 1.35, mode === 'panels' ? .037 : .056);
+  k.plane(2.6, 1.7, M.glowDisc, Z0 - (v.glow || 3), 1.35, mode === 'panels' ? .037 : .056);
+};
+P.mediaWall = (k, v) => { // fluted walnut panel behind a wall-hung TV, with a soft wash from a top LED line
+  const w = v.w || 2.4; k.box(w, H, .03, M.wood, 0, 0, .015); flutes(k, -w / 2, w / 2, 0, H, .035, M.wood, .05);
+  k.box(w - .1, .012, .02, M.led, 0, H - .06, .05).plane(w, 1.2, M.glowDown, 0, H - .66, .049);
 };
 P.barSconce = (k) => { // slim brass bar on a round plate, light grazing the wall either side
   k.cyl(.055, .055, .016, M.brass, 0, -.008, .008, { rx: PI / 2, seg: 36 }).cyl(.008, .008, .05, M.brass, 0, -.025, .035, { rx: PI / 2, seg: 14 });
@@ -1013,8 +1021,8 @@ P.romanBlind = (k, v) => { // woven bamboo blind, half raised
   for (let i = 0; i < 4; i++) k.box(w, .11, .03, M.rattan, 0, -.05 - (i + 1) * .11, .01 + (i % 2) * .012, { r: .01 });
   for (let y = -.06; y > -.05 - drop; y -= .012) k.box(w - .01, .002, .002, M.twig, 0, y, .032);
 };
-P.studyDesk = (k) => { // floating oak desk, rounded end by the niche, one long lit shelf, ceramic lamp
-  const w = 1.35, d = .5, b = -d / 2, R = .24, s = new THREE.Shape();
+P.studyDesk = (k, v = {}) => { // floating oak desk, rounded end by the niche, one long lit shelf, ceramic lamp
+  const w = v.w || 1.35, d = .5, b = -d / 2, R = .24, s = new THREE.Shape();
   s.moveTo(w / 2, d / 2); s.lineTo(-w / 2, d / 2); s.lineTo(-w / 2, -d / 2 + R); s.absarc(-w / 2 + R, -d / 2 + R, R, PI, 1.5 * PI, false); s.lineTo(w / 2, -d / 2); s.closePath();
   k.add(new THREE.ExtrudeGeometry(s, { depth: .045, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 2, curveSegments: 24 }), M.tableWood, 0, .74, 0, { rx: -PI / 2 });
   const y = 1.5; k.box(w + .1, .035, .24, M.tableWood, .05, y, b + .12, { swap: true }).box(w, .006, .012, M.led, .05, y - .006, b + .2).plane(w + .1, .6, M.glowDown, .05, y - .3, b + .002);
@@ -1331,6 +1339,26 @@ const LIST = [
   ['hangE', 'Trailing plant (city)', 'hanging', 5.82, 11.2, 0, .3, .3, { nocol: 1, slots: ['terracotta'], v: { y: 2.25, len: 1.25, pot: 'terracotta' } }],
   ['lanternsE', 'Lanterns (city)', 'lanterns', 6.4, 11.3, 0, .2, .2, { nocol: 1 }],
 ];
+/* Plan B: the master is entered through the builder's doorway off the living room (the wall facing the main door is RCC).
+   The sofa backs onto that solid wall and faces north to a TV on the outer wall; the entrance gets a console facing the door. */
+if (PLAN_B) {
+  const set = (id, x, z, deg, w, d, o) => { const r = LIST.find((e) => e[0] === id); r.splice(3, 5, x, z, deg ?? r[5], w ?? r[6], d ?? r[7]); if (o) r[8] = { ...r[8], ...o, v: { ...r[8].v, ...o.v } }; };
+  const drop = (id) => LIST.splice(LIST.findIndex((e) => e[0] === id), 1);
+  ['feature', 'scL'].forEach(drop);
+  set('linenWall', 5.522, 3.87, R, 5.1, .04, { v: { door: [B_DOOR.z0, B_DOOR.z1], end: 6.75, mould: [3.42, 5.62, 3], glow: 4.52 } });
+  set('sofa', 6.03, 4.52, R, 2.2, .98, { v: { w: 2.2 } });
+  set('coffee', 6.98, 4.52, 0, .6, .6, { v: { r: .3 } });
+  set('rug', 6.88, 4.52, 0);
+  set('armchair', 6.98, 1.86, -8);
+  set('unit', 8.023, 1.95, L);
+  set('tv', 8.04, 4.45, L);
+  set('acL', 5.52, 4.52, R, null, null, { y: 2.35 });
+  set('mirrorE', 5.535, 7.32, R);
+  set('desk', 5.05, 1.62, L, 1.2, .5, { v: { w: 1.2 } });
+  set('acM', 5.295, 1.62, L); set('acCover', 5.15, 1.62, L); set('deskChair', 4.62, 1.6, R);
+  LIST.push(['mediaB', 'Fluted TV wall', 'mediaWall', 8.263, 4.45, L, 2.4, .05, { fixed: 1, nocol: 1, slots: ['wood'], v: { w: 2.4 } }],
+    ['consoleE', 'Entrance console + art', 'console', 5.715, 6.21, R, 1.0, .3, { sz: .85, fixed: 1, slots: ['wood'], v: { len: 1.0 } }]);
+}
 
 export function rebuild(it) { // (re)build the meshes for one item from its variant options
   if (it.body) { it.group.remove(it.body); it.body.traverse((o) => o.geometry?.dispose()); }

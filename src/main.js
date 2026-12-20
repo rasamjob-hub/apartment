@@ -15,12 +15,20 @@ import { buildViews } from './views.js';
 import { createUI } from './ui.js';
 import { at, L0, L1 } from './layout.js';
 import { PHONE, LITE, CRASHED, stage } from './device.js';
+import { PLAN_B } from './plan.js';
 
 const $ = (s) => document.querySelector(s), view = $('#view');
 const EYE = 1.65, RAD = .18;
 
 /* ---------- state ---------- */
-const KEY = 'apartment-walkthrough-v1';
+{ // on the shared site, switch between the two floor plans (each is its own page)
+  const nav = document.getElementById('plans');
+  if (nav && /\.github\.io$/.test(location.hostname)) {
+    nav.innerHTML = `<a href="${PLAN_B ? '../' : './'}"${PLAN_B ? '' : ' aria-current="page"'} title="Master entered from the entrance hall">Plan A</a><a href="${PLAN_B ? './' : 'plan-b/'}"${PLAN_B ? ' aria-current="page"' : ''} title="Master entered through the builder's doorway">Plan B</a>`;
+    nav.hidden = false;
+  }
+}
+const KEY = PLAN_B ? 'apartment-walkthrough-planb-v1' : 'apartment-walkthrough-v1'; // each plan keeps its own saved design
 const fresh = () => { const { name, note, ...s } = STYLES.warm; return { style: 'warm', mood: 'day', quality: PHONE || LITE ? 'fast' : 'high', ...s, ...DEFAULT_DECOR, items: {}, added: [], layout: 4 }; };
 let S = fresh();
 try {
@@ -219,7 +227,7 @@ function addPiece(key, at) {
 let mode = 'walk', yaw = 0, pitch = 0; const pos = new THREE.Vector3(6.3, EYE, 6.3);
 const orbit = new OrbitControls(camera, view); orbit.enabled = false; orbit.enableDamping = true; orbit.maxPolarAngle = 1.5; orbit.minDistance = 3; orbit.maxDistance = 34;
 export const PRESETS = [
-  ['entrance', 'Entrance', [7.4, 6.5], [6.5, 1.2, 1.2]], ['living', 'Living', [6.35, 6.2], [7.3, 1.15, 2.5]], ['dining', 'Dining', [5.85, 6.75], [8, 1.2, 8.6]], ['kitchen', 'Kitchen', [4.24, 8.2], [4.45, 1.25, 11]],
+  ['entrance', 'Entrance', [7.4, 6.5], [6.5, 1.2, 1.2]], ['living', 'Living', ...(PLAN_B ? [[6.45, 1.45], [7.5, 1.0, 5.6]] : [[6.35, 6.2], [7.3, 1.15, 2.5]])], ['dining', 'Dining', [5.85, 6.75], [8, 1.2, 8.6]], ['kitchen', 'Kitchen', [4.24, 8.2], [4.45, 1.25, 11]],
   ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.5, 10.7], [.8, 1.05, 8.3]], ['mbath', 'Master bath', [1.12, 4.55], [.2, 1.35, 3.85]], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [3.62, 3.12], [4.55, 1.15, .4]], ['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]], ['sea', 'Sea balcony', [5.98, .62], [7.8, 1.12, .12]], ['city', 'City balcony', [5.9, 10.6], [8.1, 1.15, 10.95]],
 ];
 let preset = 'living';
