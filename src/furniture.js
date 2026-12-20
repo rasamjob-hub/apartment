@@ -1323,14 +1323,12 @@ const LIST = [
   ['lanternsW', 'Sunset tea table & lanterns', 'lanterns', 6.68, .12, 0, .48, .48, { nocol: 1, slots: ['wood', 'travertine'], v: { seaTea: 1 } }],
   ['pillowsW', 'Sea balcony arched feature wall', 'floorPillows', 8.255, .28, L, 1.16, .22, { fixed: 1, nocol: 1, slots: ['wood', 'linen', 'seat', 'accentPillow'], v: { seaWall: 1 } }],
   ['hangW', 'Trailing plant (sea)', 'hanging', 5.88, -.08, 0, .3, .3, { nocol: 1, slots: ['bisque'], v: { y: 2.2, len: 1.1 } }],
-  ['condW', 'Outdoor AC screen (sea)', 'acCabinet', 5.78, .25, R, .9, .45, { fixed: 1, slots: ['wood'] }],
   ['nook', 'City reading nook', 'cityNook', 7.955, 10.865, L, 1.16, .6, { fixed: 1, slots: ['seat', 'wood', 'olive', 'accentPillow'] }],
   ['rope', 'Round rope rug', 'ropeRug', 7.02, 10.86, 0, 1.08, 1.08, { flat: 1, slots: ['rope'] }],
   ['globes', 'Globe pendants', 'globes', 7.15, 10.98, 0, .6, .3, { nocol: 1 }],
   ['flowersE', 'Flowering planter', 'flowers', 7.38, 11.27, 0, .32, .32, { round: 1, slots: ['ceramic'] }],
   ['basketE', 'Citrus basket', 'basket', 7, 11.27, 0, .37, .37, { round: 1 }],
   ['hangE', 'Trailing plant (city)', 'hanging', 5.82, 11.2, 0, .3, .3, { nocol: 1, slots: ['terracotta'], v: { y: 2.25, len: 1.25, pot: 'terracotta' } }],
-  ['condE', 'Outdoor AC screen (city)', 'acCabinet', 5.78, 10.95, R, .9, .45, { fixed: 1, slots: ['wood'] }],
   ['lanternsE', 'Lanterns (city)', 'lanterns', 6.4, 11.3, 0, .2, .2, { nocol: 1 }],
 ];
 
