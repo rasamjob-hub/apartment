@@ -274,7 +274,7 @@ P.frames = (k) => { for (const s of [-1, 1]) k.box(.5, .7, .02, M.black, s * .31
 P.hob = (k, v) => {
   const L = -1.2, z = .28, oak = v.front === 'profile'; // tall unit on the left
   k.box(.56, H - .02, .56, M.gap, L + .31, 0, -.01).box(.018, H, .6, M.cabinet, L + .009, 0, 0).box(.018, H, .6, M.cabinet, L + .6, 0, 0);
-  if (oak) k.box(.56, .49, .02, M.baseCab, L + .305, .08, z + .01); else shaker(k, L + .025, .08, [.56], [[.5]], z + .004, M.baseCab);
+  if (oak) k.box(.56, .49, .02, M.cabinet, L + .305, .08, z + .01); else shaker(k, L + .025, .08, [.56], [[.5]], z + .004, M.cabinet); // tall-unit drawer matches the cream tall unit, not the green base run
   if (oak) glassUpper(k, L + .305, 1.5, .56, .78, -.1, .38, true); else glassUpper(k, L + .305, 1.5, .56, .8, -.1, .38, false);
   k.box(.56, .49, .02, M.cabinet, L + .305, 2.305, z + .01);
   k.box(.56, .9, .022, M.gloss, L + .305, .59, z + .01).box(.44, .3, .004, M.screen, L + .305, .68, z + .023).box(.5, .018, .03, M.brass, L + .305, 1.04, z + .05).box(.56, .004, .004, M.steel, L + .305, 1.1, z + .022);
