@@ -529,21 +529,42 @@ function safetyLeaf(k, cx, cz, w, h, solid, pull) { // walnut frame, two brass j
     if (!solid) k.plane(iw, y1b - y0b, M.flyMesh, cx, (y0b + y1b) / 2, cz - .012);
   }
   if (solid) k.plane(w - .02, h - .02, M.leafDoor, cx, y0 + h / 2, cz - .02);
+  if (!solid) k.box(.56, .15, .016, M.black, cx, 1.47, cz + .03).plane(.52, .125, M.namePlate, cx, 1.545, cz + .0385); // name plate on the working door, at eye height
   const px = cx + pull * (w / 2 - .045);
   k.box(.018, .42, .018, M.brass, px, .8, cz + .06); for (const y of [.84, 1.18]) k.box(.012, .012, .04, M.brass, px, y, cz + .035);
   k.box(.05, .14, .01, M.brass, px, 1.3, cz + .027).cyl(.007, .007, .012, M.black, px, 1.36, cz + .03, { rx: PI / 2, seg: 10 });
 }
-P.doorPortal = (k) => { // the end wall of the lobby: walnut casing for both doors, shoe cabinet, bell, name plate, light under the band
+P.doorPortal = (k) => { // the end wall of the lobby: walnut casing for both doors, the dummy door's shoe cabinet, bell, light under the band
   const D = .15, hd = 2.2, top = 2.62, MAIN = [-1.12, -.089], DUM = [.11, 1.12], c = (a) => (a[0] + a[1]) / 2;
   for (const s of [-1, 1]) k.box(.06, top, D, M.wood, s * 1.15, 0, D / 2);
   k.box(.199, hd, D, M.wood, .0105, 0, D / 2).box(2.36, top - hd, D, M.wood, 0, hd, D / 2, { swap: true });
   k.box(MAIN[1] - MAIN[0], .025, D + .24, M.stone, c(MAIN), 0, D / 2 - .12); // granite threshold through the wall
   k.box(DUM[1] - DUM[0], hd, D - .05, M.gap, c(DUM), 0, (D - .05) / 2); // shoe cabinet carcass (it also uses the depth of the old doorway)
   safetyLeaf(k, c(DUM), D - .025, DUM[1] - DUM[0] - .01, hd - .03, true, -1);
-  k.box(.72, .2, .02, M.black, .0105, 2.24, D + .01).plane(.68, .17, M.namePlate, .0105, 2.34, D + .021);
   k.box(.075, .12, .01, M.brass, .0105, 1.32, D + .005).cyl(.014, .014, .012, M.black, .0105, 1.374, D + .012, { rx: PI / 2, seg: 16 });
   k.box(2.24, .006, .014, M.led, 0, hd - .008, D - .02).plane(2.24, .7, M.glowDown, 0, hd - .36, D + .03);
 };
+P.lobbyShoe = (k, v = {}) => { // closed shoe cabinet in the lift lobby: walnut carcass, shelves of shoes; the cane shutters are built in rebuild() so they open as you walk up
+  const w = v.w || 1.2, d = v.d || .36, h = v.h || 1.02, t = .018, y0 = .08, pal = [M.booksDark, M.throw, M.linen, M.terracotta, M.olive, M.seat, M.nookPeach, M.sareeRed];
+  k.box(w - .06, y0, d - .06, M.black, 0, 0, -.03); // recessed plinth
+  k.box(w, t, d - .02, M.wood, 0, y0, -.01).box(w, t, d - .02, M.wood, 0, h - .03 - t, -.01, { swap: true }).box(w, h - y0 - .03, t, M.wood, 0, y0, -d / 2 + t / 2);
+  for (const s of [-1, 1]) k.box(t, h - y0 - .03, d - .02, M.wood, s * (w / 2 - t / 2), y0, -.01);
+  k.box(w + .02, .03, d + .01, M.wood, 0, h - .03, 0, { swap: true }).box(.22, .03, .14, M.brass, w / 2 - .2, h, 0, { r: .01 }); // walnut top, brass key tray
+  k.box(w - .08, .005, .012, M.led, 0, h - .03 - t - .006, d / 2 - .05);
+  const n = Math.round(w / .4), bw = (w - 2 * t) / n, rows = [y0 + t, .39, .68];
+  for (const y of rows.slice(1)) k.box(w - 2 * t, .016, d - .05, M.wood, 0, y - .016, -.015, { swap: true });
+  for (const y of rows) for (let i = 0; i < n; i++) for (const q of [-.095, .095]) shoePair(k, -w / 2 + t + bw * (i + .5) + q, y + .004, .005, pal[Math.floor(rnd() * pal.length)]);
+};
+function shoeShutters(it) { // one cane shutter per bay; hinged on the outer edges, they swing out together
+  const w = it.v.w || 1.2, d = it.v.d || .36, h = it.v.h || 1.02, n = Math.round(w / .4), sw = (w - .02) / n, hh = h - .14, leaves = [];
+  for (let i = 0; i < n; i++) {
+    const right = i >= n / 2, x0 = -w / 2 + .01 + sw * i, hx = right ? x0 + sw : x0, s = right ? -1 : 1, l = new Kit(), cx = s * (sw - .006) / 2;
+    l.box(sw - .006, hh, .018, M.wood, cx, 0, .009).box(sw - .08, hh - .11, .006, M.cane, cx, .055, .021);
+    l.cyl(.012, .012, .02, M.brass, s * (sw - .05), hh * .62, .03, { rx: PI / 2, seg: 12 });
+    const g = l.done(); g.position.set(hx, .095, d / 2 - .014); g.traverse((o) => { o.userData.item = it; }); it.body.add(g); leaves.push({ g, s });
+  }
+  it.slide = (t) => { for (const { g, s } of leaves) g.rotation.y = -s * 1.75 * t; };
+}
 P.safetyDoor = (k) => { k.box(.02, .02, .02, M.wood, -.51, 2.18, 0); }; // the leaf is built in rebuild() so it can swing
 P.toran = (k, v = {}) => { // marigold and mango-leaf toran along the top of the door casing
   const w = v.w || 2.3, y = v.y || 2.6, n = Math.round(w / .06);
@@ -1501,7 +1522,8 @@ LIST.push(['portal', 'Front door wall + shoe cabinet', 'doorPortal', 8.463, 5.62
   ['toran', 'Marigold toran', 'toran', 8.63, 5.62, R, 2.3, .04, { fixed: 1, nocol: 1, v: { w: 2.3 } }],
   ['matFront', 'Coir doormat', 'juteRug', 8.98, 6.225, R, .9, .55, { flat: 1, nocol: 1, v: { w: .9, d: .55 } }],
   ['lift', 'Lift', 'liftDoor', 10.25, 6.8, 180, 1.1, .1, { fixed: 1, nocol: 1 }],
-  ['plantLobby', 'Lobby plant', 'plant', 9.95, 4.68, 0, .4, .4, { round: 1, slots: ['clay', 'leaf'], v: { h: 1.25, n: 8, pot: 'clay' } }]);
+  ['shoeLobby', 'Shoe cabinet (lobby)', 'lobbyShoe', 9.37, 4.62, 0, 1.2, .36, { fixed: 1, slots: ['wood'], v: { w: 1.2, d: .36 } }],
+ ['plantLobby', 'Lobby plant', 'plant', 10.42, 4.68, 0, .4, .4, { round: 1, slots: ['clay', 'leaf'], v: { h: 1.25, n: 8, pot: 'clay' } }]);
 if (PLAN_B) {
   const set = (id, x, z, deg, w, d, o) => { const r = LIST.find((e) => e[0] === id); r.splice(3, 5, x, z, deg ?? r[5], w ?? r[6], d ?? r[7]); if (o) r[8] = { ...r[8], ...o, v: { ...r[8].v, ...o.v } }; };
   const drop = (id) => { const i = LIST.findIndex((e) => e[0] === id); if (i >= 0) LIST.splice(i, 1); };
@@ -1553,7 +1575,8 @@ export function rebuild(it) { // (re)build the meshes for one item from its vari
   it.fish = null;
   it.sway = null;
   it.leaf = null; if (it.type === 'safetyDoor') { const l = new Kit(); safetyLeaf(l, .51, 0, 1.02, 2.17, false, 1); const g = l.done(); g.position.set(-.51, 0, 0); g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.leaf = g; }
-if (it.type === 'caneDoor') { const w = it.v.w || 1.39, lw = w / 2 + .01; for (const [x, z] of [[-w / 4, .262], [w / 4, .3]]) { const g = slideLeaf(lw); g.position.set(x, 0, z); g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.leaf = g; } it.slide = (t) => { it.leaf.position.x = w / 4 - (w / 2 - .02) * t; }; } // the leaf on the open side slides over the other
+if (it.type === 'lobbyShoe') shoeShutters(it);
+  if (it.type === 'caneDoor') { const w = it.v.w || 1.39, lw = w / 2 + .01; for (const [x, z] of [[-w / 4, .262], [w / 4, .3]]) { const g = slideLeaf(lw); g.position.set(x, 0, z); g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.leaf = g; } it.slide = (t) => { it.leaf.position.x = w / 4 - (w / 2 - .02) * t; }; } // the leaf on the open side slides over the other
   if (it.type === 'swing' || it.type === 'jhula') { const g = it.type === 'jhula' ? jhulaParts() : swingParts(); g.position.y = H; g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.sway = g; }
   if (it.type === 'unit' && it.v.aquarium !== false) {
     it.fish = Array.from({ length: 9 }, (_, i) => {

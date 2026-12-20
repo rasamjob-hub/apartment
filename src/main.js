@@ -91,6 +91,7 @@ stage('building rooms'); const arch = buildArchitecture(scene);
 const slabMesh = arch.shell.children.find((m) => m.userData.mat === 'cap');
 const items = buildFurniture(scene), byId = Object.fromEntries(items.map((i) => [i.id, i]));
 for (const it of items) if (it.type === 'safetyDoor') arch.doors.push({ id: it.id, get pivot() { return it.leaf; }, base: 0, swing: -1, ang: 1.5, open: 0, cx: it.home.x, cz: it.home.z });
+for (const it of items) if (it.type === 'lobbyShoe') arch.doors.push({ id: it.id, slide: (t) => it.slide?.(t), open: 0, cx: it.home.x, cz: it.home.z + .9 }); // the lobby shoe cabinet opens as you walk up
 for (const it of items) if (it.type === 'caneDoor') arch.doors.push({ id: it.id, slide: (t) => it.slide?.(t), open: 0, cx: it.home.x, cz: it.home.z - .3 }); // furniture doors open as you walk up, like the real ones
 
 const views = buildViews(scene), outdoors = views.group;
@@ -289,9 +290,17 @@ function walk(dt) {
   }
   camera.position.copy(pos); camera.rotation.set(pitch, yaw, 0);
 }
+// the lobby shoe cabinet opens by itself as you walk up; a button beside it holds it open or shut
+const shoeBtn = Object.assign(document.createElement('button'), { id: 'shoeBtn', hidden: true }); document.body.append(shoeBtn);
+let shoeHold = null; shoeBtn.onclick = () => { const d = arch.doors.find((e) => e.id === 'shoeLobby'); shoeHold = d && d.open > .5 ? 0 : 1; dirty(); };
 function doors(dt) {
   for (const d of arch.doors) {
-    const want = !d.locked && mode === 'walk' && Math.hypot(pos.x - d.cx, pos.z - d.cz) < 1.25 ? 1 : 0; if (Math.abs(want - d.open) < .002) continue;
+    const near = mode === 'walk' && Math.hypot(pos.x - d.cx, pos.z - d.cz) < 1.25;
+    let want = !d.locked && near ? 1 : 0;
+    if (d.id === 'shoeLobby') {
+      const close = mode === 'walk' && Math.hypot(pos.x - d.cx, pos.z - d.cz) < 3.2; if (!close) shoeHold = null; else if (shoeHold !== null) want = shoeHold;
+      shoeBtn.hidden = !close; const label = (want ? 'Close' : 'Open') + ' shoe cabinet'; if (shoeBtn.textContent !== label) shoeBtn.textContent = label;
+    } if (Math.abs(want - d.open) < .002) continue;
     d.open += (want - d.open) * (1 - Math.exp(-dt * 5)); if (Math.abs(want - d.open) < .004) d.open = want; if (d.slide) d.slide(d.open); else d.pivot.rotation.y = d.base + d.swing * (d.ang || 0) * d.open; dirty();
   }
 }
