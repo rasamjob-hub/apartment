@@ -72,6 +72,7 @@ export function createUI(app) {
     if (it.id === 'sink') out.push(...tapControls(S));
     if (it.type === 'linenWall') out.push(h('Wall design'), seg([['moulded', 'Moulded arcs'], ['panels', 'Seamed panels']], it.v.mode || 'moulded', (mode) => app.option({ mode })));
     if (it.type === 'sofaBed') out.push(h('Use as'), seg([['sofa', 'Sofa'], ['bed', 'Bed']], it.v.state || 'sofa', (state) => app.option({ state })));
+    if (it.type === 'table') out.push(h('Table mode'), seg([['wall', 'Wall console'], ['half', 'Everyday 3-seat'], ['full', 'Full 6-seat']], it.v.state || 'wall', (state) => app.option({ state })));
     if (it.type === 'cinemaBeam') out.push(h('Projector screen'), seg([['up', 'Rolled up'], ['down', 'Down'], ['movie', 'Down + movie']], it.v.state || 'up', (state) => app.option({ state })));
     if (it.type === 'archHead') out.push(h('Headwall'), seg([['halo', 'Halo arch'], ['floral', 'Floral arch'], ['fluted', 'Fluted walnut'], ['linen', 'Linen + art']], it.v.mode || 'halo', (mode) => app.option({ mode })));
     for (const s of it.slots.filter((x) => present.has(x))) {

@@ -168,6 +168,24 @@ function placeItem(it) {
   const s = S.items[it.id] || {}, h = it.home, k = s.s ?? 1; it.group.position.set(s.x ?? h.x, s.y ?? h.y, s.z ?? h.z); const q = k * (it.k || 1); it.group.scale.set(q * (it.sx || 1), q, q * (it.sz || 1)); it.w = (it.w0 ??= it.w) * q * (it.sx || 1); it.d = (it.d0 ??= it.d) * q * (it.sz || 1); it.zone = zoneOf(it.group.position.x, it.group.position.z);
    it.group.rotation.y = s.r ?? h.r; it.group.visible = !s.hidden;
 }
+function syncTableMode() {
+  const t = byId.table; if (!t) return; const st = t.v.state || 'wall';
+  const cfg = st === 'wall' ? { x: 8.02, d: .46 } : st === 'half' ? { x: 7.9, d: .48 } : { x: t.home.x, d: .94 };
+  t.group.position.x = cfg.x; t.d = cfg.d * (S.items.table?.s ?? 1); t.zone = zoneOf(t.group.position.x, t.group.position.z);
+  const b = byId.diningBench;
+  if (b) {
+    b.group.visible = !S.items.diningBench?.hidden;
+    b.group.position.x = st === 'wall' ? 7.92 : st === 'half' ? 7.42 : 7.88;
+    b.group.rotation.y = (st === 'full' ? -90 : 90) * Math.PI / 180;
+    b.zone = zoneOf(b.group.position.x, b.group.position.z);
+  }
+  for (let i = 1; i <= 6; i++) {
+    const c = byId['chair' + i]; if (!c) continue;
+    const show = st === 'full' && i <= 3;
+    c.group.visible = !S.items[c.id]?.hidden && show;
+    if (show) c.group.position.x = S.items[c.id]?.x ?? 6.64;
+  }
+}
 const entry = (it) => (S.items[it.id] ||= {});
 
 /* ---------- added pieces ---------- */
@@ -177,7 +195,7 @@ function spawn(a) { // a = { id, key, x, z, y, r, v }
 }
 function unspawn(it) { scene.remove(it.group); it.body.traverse((o) => o.geometry?.dispose()); items.splice(items.indexOf(it), 1); delete byId[it.id]; }
 function hydrate() { // make the scene match S (after undo or reset)
-  select(null); for (const i of items.filter((q) => q.added)) unspawn(i); for (const a of S.added) spawn(a); items.forEach((i) => { i.over = {}; placeItem(i); applyOverrides(i); }); resize(); applySurfaces(); applyVariants(); applyMood(); ui.sync();
+  select(null); for (const i of items.filter((q) => q.added)) unspawn(i); for (const a of S.added) spawn(a); items.forEach((i) => { i.over = {}; placeItem(i); applyOverrides(i); }); syncTableMode(); resize(); applySurfaces(); applyVariants(); applyMood(); ui.sync();
 }
 function wallHit(origin, dir) { // first wall surface along a ray
   ray.set(origin, dir); const h = ray.intersectObjects([arch.shell, ...items.filter((i) => i.wallish && i.group.visible).map((i) => i.group)], true).find((q) => /^(wall|bathTile|bathTile2|stone)$/.test(q.object.userData.mat)); if (!h) return null;
@@ -202,7 +220,7 @@ let mode = 'walk', yaw = 0, pitch = 0; const pos = new THREE.Vector3(6.3, EYE, 6
 const orbit = new OrbitControls(camera, view); orbit.enabled = false; orbit.enableDamping = true; orbit.maxPolarAngle = 1.5; orbit.minDistance = 3; orbit.maxDistance = 34;
 export const PRESETS = [
   ['entrance', 'Entrance', [7.4, 6.5], [6.5, 1.2, 1.2]], ['living', 'Living', [6.35, 6.2], [7.3, 1.15, 2.5]], ['dining', 'Dining', [5.85, 6.75], [8, 1.2, 8.6]], ['kitchen', 'Kitchen', [4.24, 8.2], [4.45, 1.25, 11]],
-  ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.5, 10.7], [.8, 1.05, 8.3]], ['mbath', 'Master bath', [1.12, 4.55], [.2, 1.35, 3.85]], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [2.75, 2.55], [4.45, .95, .35]], ['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]], ['sea', 'Sea balcony', [5.98, .62], [7.8, 1.12, .12]], ['city', 'City balcony', [5.9, 10.6], [8.1, 1.15, 10.95]],
+  ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.5, 10.7], [.8, 1.05, 8.3]], ['mbath', 'Master bath', [1.12, 4.55], [.2, 1.35, 3.85]], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [2.75, 2.55], [4.85, 1.22, 1.45]], ['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]], ['sea', 'Sea balcony', [5.98, .62], [7.8, 1.12, .12]], ['city', 'City balcony', [5.9, 10.6], [8.1, 1.15, 10.95]],
 ];
 let preset = 'living';
 function applyView() {
@@ -305,12 +323,12 @@ const api = {
   add: addPiece,
   replace(key) { const o = sel, g = o.group, at = { x: g.position.x, z: g.position.z, r: g.rotation.y }; if (blocked({ ...catalogDef(key) }, at.x, at.z, at.r) && !blocked(o, at.x, at.z, at.r)) return ui.toast('That piece is too big for this spot'); api.hide(); addPiece(key, at); },
   duplicate() { const o = sel, e = S.items[o.id]; const n = addPiece(o.key || o.twin); if (!n) return; n.added.v = { ...o.v }; if (e) { const { x, y, z, r, hidden, ...keep } = e; S.items[n.id] = structuredClone(keep); } const id = n.id; unspawn(n); select(spawn(S.added.find((a) => a.id === id))); save(); },
-  option(patch) { if (sel.added) Object.assign(sel.added.v, patch); else { sel.v0 ||= { ...sel.v }; Object.assign(entry(sel).v ||= {}, patch); } Object.assign(sel.v, patch); if ('len' in patch || 'sz' in patch) { sel.w0 = patch.len ?? patch.sz; } placeItem(sel); sel.over = {}; rebuild(sel); applyOverrides(sel); refreshOutline(); zoneSig = ''; save(); dirty(); ui.sync(); },
+  option(patch) { if (sel.added) Object.assign(sel.added.v, patch); else { sel.v0 ||= { ...sel.v }; Object.assign(entry(sel).v ||= {}, patch); } Object.assign(sel.v, patch); if ('len' in patch || 'sz' in patch) { sel.w0 = patch.len ?? patch.sz; } placeItem(sel); sel.over = {}; rebuild(sel); applyOverrides(sel); if (sel.id === 'table') { syncTableMode(); ui.mapDirty(); } refreshOutline(); zoneSig = ''; save(); dirty(); ui.sync(); },
   scale(k) { const e = entry(sel), old = e.s; e.s = k; const o = sel.group; placeItem(sel); if (blocked(sel, o.position.x, o.position.z, o.rotation.y)) { e.s = old; placeItem(sel); ui.toast('No room to make it bigger here'); } refreshOutline(); save(); dirty(); ui.sync(); },
   get canUndo() { return past.length > 0 || JSON.stringify(S) !== snap; },
   undo() { commit(); if (!past.length) return; const { mood, quality } = S; S = { ...fresh(), ...JSON.parse(past.pop()), mood, quality }; snap = JSON.stringify(S); try { localStorage.setItem(KEY, snap); } catch { /* ignore */ } hydrate(); ui.toast('Undone'); },
   hide() { const it = sel; select(null); if (it.added) { S.added = S.added.filter((a) => a.id !== it.id); delete S.items[it.id]; unspawn(it); save(); dirty(); ui.sync(); return; } sel = it; entry(sel).hidden = true; placeItem(sel); select(null); save(); dirty(); ui.mapDirty(); },
-  resetItem() { delete S.items[sel.id]; if (sel.v0) { Object.assign(sel.v, sel.v0); rebuild(sel); } placeItem(sel); applyOverrides(sel); refreshOutline(); save(); dirty(); ui.sync(); ui.mapDirty(); },
+  resetItem() { delete S.items[sel.id]; if (sel.v0) { Object.assign(sel.v, sel.v0); rebuild(sel); } placeItem(sel); applyOverrides(sel); if (sel.id === 'table') syncTableMode(); refreshOutline(); save(); dirty(); ui.sync(); ui.mapDirty(); },
   restore() { for (const i of items) if (S.items[i.id]?.hidden) { delete S.items[i.id].hidden; placeItem(i); } save(); dirty(); ui.sync(); ui.mapDirty(); },
   reset() { const { mood, quality } = S; S = { ...fresh(), mood, quality }; hydrate(); save(); },
   photo() { sharp = true; resize(); const o = outline.visible; outline.visible = false; frame(0); outline.visible = o; view.toBlob(async (b) => {
@@ -382,7 +400,7 @@ function draw(dt) {
 }
 function frame(dt) { step(dt); draw(dt); }
 const ui = createUI(api);
-if (!Array.isArray(S.added)) S.added = []; resize(); applySurfaces(); applyVariants(true); for (const a of S.added) spawn(a); for (const i of items) { const v = S.items[i.id]?.v; if (v) { i.v0 = { ...i.v }; Object.assign(i.v, v); rebuild(i); } } items.forEach((i) => { placeItem(i); applyOverrides(i); }); applyMood(); go('living', true); ui.sync();
+if (!Array.isArray(S.added)) S.added = []; resize(); applySurfaces(); applyVariants(true); for (const a of S.added) spawn(a); for (const i of items) { const v = S.items[i.id]?.v; if (v) { i.v0 = { ...i.v }; Object.assign(i.v, v); rebuild(i); } } items.forEach((i) => { placeItem(i); applyOverrides(i); }); syncTableMode(); applyMood(); go('living', true); ui.sync();
 renderer.setAnimationLoop(loop);
 requestAnimationFrame(() => requestAnimationFrame(() => { $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 800); }));
 window.__app = { api, items, byId, pos, PRESETS, go, select, perf, sim(dt) { walk(dt); doors(dt); }, frame, renderer, keys, look(y, p) { yaw = y; pitch = p; }, get S() { return S; }, blocked, arch };
