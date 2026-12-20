@@ -22,9 +22,12 @@ export const WALLS = [
   // baths
   [.22, 3.46, .72, 3.62], [1.62, 3.46, 1.77, 8.6], [.22, 5.94, 1.62, 6.12], [.22, 8.42, .76, 8.6],
   // shaft
-  [1.77, 4.14, 4.47, 4.28], [4.29, 4.28, 4.47, 8.6], [1.77, 7.82, 4.29, 7.98], [3.33, 7.98, 3.48, 8.6],
+  [1.77, 4.14, 4.47, 4.28], [1.77, 7.82, 4.29, 7.98], [3.33, 7.98, 3.48, 8.6],
+  // Plan B breaks the wall between the fridge niche and the powder room for a wider fridge; a thin new partition closes the powder room
+  ...(PLAN_B ? [[4.29, 4.28, 4.47, 7.98], [4.47, 7.92, 4.6138, 7.98], [4.5625, 7.98, 4.6138, 8.46]] : [[4.29, 4.28, 4.47, 8.6]]),
   // corridor end, utility, guest/kitchen partition
-  [4.47, 6.66, 5.76, 6.8], [4.47, 8.46, 4.95, 8.6], [3.33, 9.56, 3.48, 11.96],
+  // Plan B: the passage is no longer the way into the master, so the washer/dryer room takes its far end and becomes a powder room
+  PLAN_B ? [4.47, 5.54, 5.76, 5.68] : [4.47, 6.66, 5.76, 6.8], PLAN_B ? [4.6138, 8.46, 4.95, 8.6] : [4.47, 8.46, 4.95, 8.6], [3.33, 9.56, 3.48, 11.96],
 ].map(box);
 // Openings: lintel above `head`, sill wall below `sill`
 const OPENINGS = [
@@ -38,13 +41,13 @@ const OPENINGS = [
   { b: [8.83, 6.16, 9.05, 7.26], head: 2.3 },
   { b: [.72, 3.46, 1.62, 3.62], head: 2.28 }, { b: [.76, 8.42, 1.62, 8.6], head: 2.28 },
   { b: [4.95, 8.46, 5.76, 8.6], head: 2.28 }, { b: [3.33, 8.6, 3.48, 9.56], head: 2.28 },
-  { b: [3.48, 7.98, 4.29, 8.6], head: 2.3 }, // soffit over the fridge niche
+  { b: [3.48, 7.98, PLAN_B ? 4.5625 : 4.29, 8.6], head: 2.3 }, // soffit over the fridge niche
 ].map((o) => ({ ...o, b: box(o.b) }));
 export const ROOMS = [
   { name: 'Master bedroom', b: [.22, .22, 5.76, 3.5] }, { name: 'Living room', b: [5.98, 1.3, 8.83, 6.16] },
   { name: 'Entrance', b: [5.98, 6.16, 8.83, 7.5] }, { name: 'Dining', b: [5.98, 7.5, 8.83, 11.1] },
   { name: 'Master bath', b: [.22, 3.5, 1.7, 6.03] }, { name: 'Guest bath', b: [.22, 6.03, 1.7, 8.5] },
-  { name: 'Passage', b: [4.47, 3.5, 5.87, 6.73] }, { name: 'Utility', b: [4.47, 6.73, 5.87, 8.53] },
+  ...(PLAN_B ? [{ name: 'Dressing', b: [4.47, 3.5, 5.87, 5.6] }, { name: 'Powder room', b: [4.47, 5.6, 5.87, 8.53] }] : [{ name: 'Passage', b: [4.47, 3.5, 5.87, 6.73] }, { name: 'Utility', b: [4.47, 6.73, 5.87, 8.53] }]),
   { name: 'Guest bedroom', b: [.22, 8.5, 3.4, 12] }, { name: 'Kitchen', b: [3.4, 7.98, 5.87, 12] },
   { name: 'West balcony', b: [5.98, -.1, 8.83, 1.3] }, { name: 'East balcony', b: [5.98, 11.1, 8.83, 12.4] },
 ].map((r) => ({ ...r, b: box(r.b) }));
@@ -122,7 +125,7 @@ export function buildArchitecture(scene) {
     const [x, z] = at(tx, tz), y = tx === 3.885 ? 2.3 : H;
     ceil.cyl(.055, .055, .012, M.black, x, y - .01, z, { seg: 20 }).cyl(.042, .042, .014, M.spot, x, y - .013, z, { seg: 20 });
   }
-  { const px = X(5.76), pz0 = Z(3.5), pz1 = Z(6.73), n = pz1 - pz0 - .1, c = (pz0 + pz1) / 2; // wash the passage's far wall so the narrower corridor feels bright
+  { const px = X(5.76), pz0 = Z(3.5), pz1 = Z(PLAN_B ? 5.54 : 6.73), n = pz1 - pz0 - .1, c = (pz0 + pz1) / 2; // wash the passage's far wall so the narrower corridor feels bright
     ceil.box(.014, .014, n, M.led, px - .03, H - .045, c).plane(n, .6, M.glowDown, px - .0135, H - .045 - .3, c, { ry: -Math.PI / 2 }); }
   // curtain coves
   for (const [x, z, w] of [[1.55, .22, 2.6], [4.07, .22, 1.1], [1.61, 10.955, 2.6], [hx, Z(1.38, 7) + .02, 2.7], [hx, Z(11.02, 7) - .02, 2.7]]) ceil.box(w, .012, .012, M.led, x, H - .02, z);

@@ -427,6 +427,12 @@ P.sink = (k, v) => {
   vase(k, 'bowl', .62, .9, .02, 1.05, M.wood); for (const [a, b, c] of [[-.04, 0, 0], [.04, .01, .02], [0, .03, -.04], [.01, .05, .01]]) k.ball(.034, M.lime, .62 + a, .965 + b, .02 + c, { s: [1.1, 1, 1], seg: 14 });
   for (let i = 0; i < 2; i++) k.cyl(.035, .028, .06, M.terracotta, l + .1 + i * .085, .9, -.23 + .0 * i, { seg: 16 });
 };
+P.fridgeWide = (k) => { // side-by-side fridge for the widened niche (Plan B)
+  k.box(.9, 1.78, .62, M.black, 0, .02, -.03, { r: .01 });
+  for (const s of [-1, 1]) { k.box(.445, 1.74, .045, M.steel, s * .2245, .04, .28, { r: .01 }).box(.02, .7, .03, M.black, -s * .02, .75, .32, { r: .008 }); }
+  k.box(.004, 1.74, .046, M.gap, 0, .04, .281).box(.16, .22, .006, M.gloss, -.22, 1.05, .305).box(.012, .008, .004, M.led, -.22, 1.3, .306);
+  k.plane(1, .6, M.glowDown, 0, 2, -.33);
+};
 P.fridge = (k) => {
   k.box(.68, 1.72, .56, M.black, 0, .03, -.03); k.box(.69, .55, .05, M.steel, 0, .05, .275, { r: .012 }).box(.69, 1.12, .05, M.steel, 0, .62, .275, { r: .012 });
   k.box(.07, 1.1, .006, M.gloss, -.29, .63, .302).box(.03, .5, .03, M.black, -.25, .72, .31, { r: .012 }).box(.42, .02, .02, M.gap, 0, .545, .298).box(.012, .008, .004, M.led, -.29, 1.6, .306);
@@ -446,8 +452,8 @@ P.laundry = (k) => { // stacked washer + dryer on one side, a small hand-wash ba
   k.box(1.28, .58, .36, M.gap, 0, 1.84, -.12); fronts(k, -.64, 1.84, [.43, .43, .42], [.58], .07, M.cabinet);
   k.box(1.2, .008, .014, M.led, 0, 1.83, .02).plane(1.2, .5, M.glowDown, 0, 1.59, -.28); vase(k, 'bowl', sx, 1.72, 0, .7, M.clay);
 };
-P.luggageCloset = (k) => { // floor-to-ceiling closet for big suitcases and travel bags, flush doors with slim brass pulls, lit edges
-  const w = 2.3, d = .5, cols = [.575, .575, .575, .575];
+P.luggageCloset = (k, v = {}) => { // floor-to-ceiling closet for big suitcases and travel bags, flush doors with slim brass pulls, lit edges
+  const cols = Array(v.cols || 4).fill(.575), w = .575 * cols.length, d = .5;
   k.box(w, H - .02, d - .02, M.gap, 0, 0, 0).box(w - .04, .06, d - .08, M.black, 0, 0, -.01);
   fronts(k, -w / 2, .06, cols, [1.05, .95, .7], d / 2 - .01, M.cabinet);
   cols.forEach((cw, i) => { const x = -w / 2 + cw * i + cw - .07; k.box(.012, .3, .012, M.brass, x, .62, d / 2 + .004).box(.012, .3, .012, M.brass, x, 1.2, d / 2 + .004); });
@@ -1080,6 +1086,51 @@ P.rattanLamp = (k) => {
 /* balconies */
 const eggR = (t) => .43 * Math.pow(Math.sin(PI * Math.pow(t, .86)), .72); // t: 0 bottom .. 1 top
 P.swing = () => {}; // built as a swaying part in rebuild()
+P.jhula = () => {};
+P.balconyBench = (k, v) => { // L-shaped built-in teak bench: long leg against the wall behind (-z), short return on the side s (+-x), warm LED under the seat
+  const a = v.a || 1.5, b = v.b || .6, s = v.side || 1, d = .55, sh = .36, xr = s * (a / 2 - d / 2), zr = d / 2 + b / 2;
+  const base = (w, dd, x, z) => { k.box(w - .06, .07, dd - .06, M.gap, x, 0, z).box(w, sh - .07, dd, M.wood, x, .07, z, { r: .008 }); };
+  base(a, d, 0, 0); base(d, b, xr, zr);
+  for (let i = 0; i < 3; i++) k.box(a - .02, .004, .004, M.gap, 0, .14 + i * .07, d / 2 + .001);
+  k.box(a - .06, .008, .012, M.led, 0, .075, d / 2 - .025).plane(a, .16, M.glowDown, 0, .02, d / 2 + .004);
+  k.box(a - .02, .1, d - .03, M.seat, 0, sh, .01, { r: .04 }).box(d - .03, .1, b, M.seat, xr - s * .01, sh, zr, { r: .04 });
+  for (let i = 0, n = Math.round(a / .55); i < n; i++) k.box(a / n - .03, .42, .16, M.seat, -a / 2 + (i + .5) * a / n, sh + .09, -d / 2 + .09, { r: .07, rx: -.1 });
+  k.box(.16, .42, b - .04, M.seat, s * (a / 2 - .09), sh + .09, zr, { r: .07 });
+  const pl = (x, z, w, h, mat, ry, rz = 0) => k.add(pillow(w, h, .15), mat, x, sh + .1 + h / 2, z, { rx: -.28, ry, rz });
+  pl(-a / 2 + .3, -d / 2 + .25, .44, .44, M.cushion2, .2, .06); pl(-a / 2 + .62, -d / 2 + .27, .4, .3, M.nookSage, -.05); pl(.1, -d / 2 + .26, .42, .42, M.fur, .05, -.05);
+  pl(s * (a / 2 - .24), -d / 2 + .3, .42, .42, M.nookPeach, -s * .75); pl(s * (a / 2 - .25), zr + .05, .4, .3, M.accentPillow, -s * PI / 2, .08);
+  k.add(drapeOver(.4, .5, .18, .3, .014), M.throw, s * (a / 2 - .45), sh + .1, .05, { keepUV: true });
+};
+P.trellis = (k) => { // square-lattice cedar trellis with small terracotta pots
+  const w = .82, h = 1.0, t = .022; for (const s of [-1, 1]) k.box(t * 1.6, h, .03, M.wood, s * (w / 2 - t * .8), 0, .015); for (const y of [0, h - t * 1.6]) k.box(w, t * 1.6, .03, M.wood, 0, y, .015);
+  for (let x = -w / 2 + .2; x < w / 2 - .05; x += .2) k.box(t * .7, h, .012, M.wood, x, 0, .035); for (let y = .2; y < h - .05; y += .2) k.box(w, t * .7, .012, M.wood, 0, y, .042);
+  for (const [x, y, n] of [[-.2, .62, 9], [.2, .62, 7], [0, .22, 8], [-.2, .02, 0], [.2, .82, 6]]) { if (!n) continue; k.box(.13, .012, .1, M.wood, x, y - .005, .08); k.lathe([[0, 0], [.045, 0], [.06, .1], [.064, .11], [0, .11]], M.terracotta, x, y + .007, .09); sprig(k, x, y + .1, .09, .2, n, M.leaf, .5); }
+};
+P.railPlanter = (k, v) => { // trough hung on the inside of the railing: herbs, geraniums and trailing ivy
+  const w = v.w || 1.8, y = .9; k.box(w, .16, .18, M.wood, 0, y, 0, { r: .015 }).box(w - .03, .01, .15, M.soil || M.gap, 0, y + .15, 0);
+  for (let x = -w / 2 + .12; x < w / 2 - .08; x += .19) {
+    for (let j = 0; j < 3; j++) sprig(k, x + rr(-.05, .05), y + .15, rr(-.05, .04), rr(.12, .24), 9, j ? M.leaf : M.leafSoft, .6);
+    if (rnd() < .55) for (let i = 0; i < 6; i++) { const fx = x + rr(-.06, .06), fy = y + .24 + rr(0, .1), fz = rr(-.05, .05); for (let j = 0; j < 5; j++) k.add(leafGeo(.022, .018, .6, 2), M.petal, fx, fy, fz, { ry: j * 1.257, rx: .9 }); }
+    if (rnd() < .5) k.tube([[x, y + .15, .07], [x + rr(-.05, .05), y - .05, .11], [x + rr(-.06, .06), y - rr(.25, .45), .1]], .003, M.leaf, { rs: 3 });
+  }
+};
+P.pouf = (k) => { // woven rattan drum side table with a candle
+  k.lathe([[0, 0], [.17, 0], [.2, .08], [.19, .3], [.2, .38], [0, .38]], M.rattan, 0, 0, 0, { seg: 28 }); k.cyl(.205, .205, .02, M.wood, 0, .38, 0, { seg: 28 });
+  k.cyl(.04, .04, .09, M.ceramic, .06, .4, 0, { seg: 14 }).ball(.008, M.flame, .06, .5, 0, { s: [.8, 1.8, .8] }); books(k, -.08, .4, 0, 1, true, .16);
+};
+P.flatRug = (k, v) => { k.box(v.w || 1.6, .01, v.d || .55, M.rugFlat, 0, .001, 0, { r: .004 }); for (const s of [-1, 1]) k.box(.012, .012, (v.d || .55) - .02, M.jute, s * ((v.w || 1.6) / 2 + .004), .001, 0); };
+function jhulaParts() { // traditional teak jhula on four brass chains; pivots at the ceiling so it sways front to back
+  const k = new Kit(), top = -H, w = 1.0, d = .55, y = .45 + top, cx = w / 2 - .06, cz = d / 2 - .06;
+  k.box(w, .06, d, M.wood, 0, y - .06, 0, { r: .012, swap: true }); for (let i = 1; i < 5; i++) k.box(.004, .061, d - .02, M.gap, -w / 2 + i * w / 5, y - .06, 0);
+  for (const s of [-1, 1]) k.box(.03, .07, d + .01, M.brass, s * (w / 2 - .005), y - .065, 0);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    k.cyl(.035, .035, .012, M.brass, sx * cx, -.012, sz * cz, { seg: 16 }).ball(.022, M.brass, sx * cx, y + .01, sz * cz, { seg: 10 });
+    for (let i = 0, n = Math.floor((H - .48) / .045); i < n; i++) { const yy = -.035 - i * .045; k.add(new THREE.TorusGeometry(.016, .0045, 6, 12).scale(.72, 1.25, 1), M.brass, sx * cx, yy, sz * cz, { ry: i % 2 ? PI / 2 : 0 }); if (i % 11 === 5) k.ball(.02, M.brass, sx * cx, yy, sz * cz, { seg: 10 }); }
+  }
+  k.box(w - .16, .05, d - .08, M.seat, 0, y, 0, { r: .022 }); // thin mattress
+  for (const s of [-1, 1]) k.cyl(.075, .075, d - .12, s < 0 ? M.accentPillow : M.olive, s * (w / 2 - .14), y + .12, 0, { rx: PI / 2, seg: 20 });
+  k.add(drapeOver(.34, .3, .12, .26, .012), M.throw, .1, y + .05, .12, { keepUV: true }); return k.done();
+}
 function swingParts() {
   const k = new Kit(), top = -H, y0 = .36 + top, hh = 1.2, pt = (a, t, s = 1) => [Math.sin(a) * eggR(t) * s, y0 + hh * t, Math.cos(a) * eggR(t) * .9 * s], mouth = .86;
   k.cyl(.06, .06, .02, M.black, 0, -.02, 0); for (let i = 0; i < 27; i++) k.add(new THREE.TorusGeometry(.016, .0045, 6, 14).scale(.72, 1.25, 1), M.black, 0, -.05 - i * .0445, 0, { ry: i % 2 ? PI / 2 : 0 });
@@ -1343,21 +1394,37 @@ const LIST = [
    The sofa backs onto that solid wall and faces north to a TV on the outer wall; the entrance gets a console facing the door. */
 if (PLAN_B) {
   const set = (id, x, z, deg, w, d, o) => { const r = LIST.find((e) => e[0] === id); r.splice(3, 5, x, z, deg ?? r[5], w ?? r[6], d ?? r[7]); if (o) r[8] = { ...r[8], ...o, v: { ...r[8].v, ...o.v } }; };
-  const drop = (id) => LIST.splice(LIST.findIndex((e) => e[0] === id), 1);
-  ['feature', 'scL'].forEach(drop);
+  const drop = (id) => { const i = LIST.findIndex((e) => e[0] === id); if (i >= 0) LIST.splice(i, 1); };
+  ['feature', 'scL', 'armchair', 'swing', 'fur', 'pillowsW', 'lanternsW', 'hangW', 'nook', 'rope', 'globes', 'flowersE', 'basketE', 'hangE', 'lanternsE'].forEach(drop);
   set('linenWall', 5.522, 3.87, R, 5.1, .04, { v: { door: [B_DOOR.z0, B_DOOR.z1], end: 6.75, mould: [3.42, 5.62, 3], glow: 4.52 } });
   set('sofa', 6.03, 4.52, R, 2.2, .98, { v: { w: 2.2 } });
   set('coffee', 6.98, 4.52, 0, .6, .6, { v: { r: .3 } });
   set('rug', 6.88, 4.52, 0);
-  set('armchair', 6.98, 1.86, -8);
   set('unit', 8.023, 1.95, L);
   set('tv', 8.04, 4.45, L);
   set('acL', 5.52, 4.52, R, null, null, { y: 2.35 });
   set('mirrorE', 5.535, 7.32, R);
   set('desk', 5.05, 1.62, L, 1.2, .5, { v: { w: 1.2 } });
+  set('fridge', 3.635, 7.715, 0, .92, .64, { sx: 1, type: 'fridgeWide' }); LIST.find((e) => e[0] === 'fridge')[2] = 'fridgeWide';
+  set('laundry', 4.655, 5.585, 0); LIST.find((e) => e[0] === 'laundry')[1] = 'Stacked washer-dryer + basin';
+  set('display', 4.27, 4.27, R, 1.73, .5, { v: { cols: 3 } });
+  LIST.push(['wcP', 'Powder room WC', 'wc', 4.285, 6.6, R, .38, .54, { fixed: 1, v: { plate: 'brass' } }]);
   set('acM', 5.295, 1.62, L); set('acCover', 5.15, 1.62, L); set('deskChair', 4.62, 1.6, R);
   LIST.push(['mediaB', 'Fluted TV wall', 'mediaWall', 8.263, 4.45, L, 2.4, .05, { fixed: 1, nocol: 1, slots: ['wood'], v: { w: 2.4 } }],
-    ['consoleE', 'Entrance console + art', 'console', 5.715, 6.21, R, 1.0, .3, { sz: .85, fixed: 1, slots: ['wood'], v: { len: 1.0 } }]);
+    ['consoleE', 'Entrance console + art', 'console', 5.715, 6.21, R, 1.0, .3, { sz: .85, fixed: 1, slots: ['wood'], v: { len: 1.0 } }],
+    ['jhula', 'Wooden jhula (swing)', 'jhula', 7.2, 1.9, 180, 1.0, .55, { slots: ['wood', 'seat', 'throw'] }]);
+  set('fairyW', 8.258, .3, L, 1.14, .04, { v: { w: 1.12, drop: .7 } });
+  for (const [s, zw, zp, rot] of [['W', .9075, -.33, 180], ['E', 10.2675, 11.505, 0]]) { // sea (west) and city (east) balconies, the second mirrored
+    const f = rot ? -1 : 1, zb = zw + f * .275, zr = zp - f * .15; // f points from the living-room wall towards the railing
+    LIST.push([`bench${s}`, 'L-shaped balcony bench', 'balconyBench', 7.506, zb, rot, 1.51, 1.15, { fixed: 1, slots: ['wood', 'seat', 'throw'], v: { a: 1.51, b: .6, side: rot ? -1 : 1 } }],
+      [`rug${s}`, 'Flat-weave rug', 'flatRug', 6.85, zb + f * .545, 0, 1.6, .5, { flat: 1, slots: ['rugFlat'], v: { w: 1.6, d: .5 } }],
+      [`pouf${s}`, 'Rattan side table', 'pouf', 7.32, zp - f * .4, 0, .4, .4, { round: 1, slots: ['rattan'] }],
+      [`trellis${s}`, 'Trellis with pots', 'trellis', 5.52, (zw + zp) / 2, R, .82, .1, { mount: 1, nocol: 1, y: 1.05, slots: ['wood'] }],
+      [`planter${s}`, 'Railing planter', 'railPlanter', 6.75, zr, rot ? 0 : 180, 1.8, .18, { fixed: 1, nocol: 1, v: { w: 1.8 } }],
+      [`tree${s}`, 'Potted fig tree', 'plant', 5.85, zp - f * .2, 0, .4, .4, { round: 1, slots: ['clay', 'leaf'], v: { h: 1.7, n: 10, pot: 'clay' } }],
+      [`lamps${s}`, 'Lanterns', 'lanterns', 7.0, zp - f * .15, 0, .2, .2, { nocol: 1 }],
+      [`lights${s}`, 'String lights', 'fairy', 6.9, zp - f * .08, rot ? 0 : 180, 2.6, .04, { mount: 1, nocol: 1, y: 2.6, v: { w: 2.6, drop: 0 } }]);
+  }
 }
 
 export function rebuild(it) { // (re)build the meshes for one item from its variant options
@@ -1368,7 +1435,7 @@ export function rebuild(it) { // (re)build the meshes for one item from its vari
   it.body.traverse((o) => { if (o.isMesh) o.userData.item = it; });
   it.fish = null;
   it.sway = null;
-  if (it.type === 'swing') { const g = swingParts(); g.position.y = H; g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.sway = g; }
+  if (it.type === 'swing' || it.type === 'jhula') { const g = it.type === 'jhula' ? jhulaParts() : swingParts(); g.position.y = H; g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.sway = g; }
   if (it.type === 'unit' && it.v.aquarium !== false) {
     it.fish = Array.from({ length: 9 }, (_, i) => {
       const f = new Kit(), m = i % 3 ? M.fish : M.fish2; f.ball(.02, m, 0, 0, 0, { s: [1.5, .8, .45], seg: 12 }).add(new THREE.ConeGeometry(.016, .026, 4), m, -.036, 0, 0, { rz: -PI / 2 });
@@ -1376,7 +1443,7 @@ export function rebuild(it) { // (re)build the meshes for one item from its vari
     });
   }
 }
-export const sway = (items, t) => { for (const i of items) if (i.sway && i.body.visible) { i.sway.rotation.x = Math.sin(t * 1.25) * .035; i.sway.rotation.y = Math.sin(t * .42) * .07; } };
+export const sway = (items, t) => { for (const i of items) if (i.sway && i.body.visible) { i.sway.rotation.x = Math.sin(t * 1.25) * .035; i.sway.rotation.y = i.type === 'jhula' ? 0 : Math.sin(t * .42) * .07; } };
 export const swim = (it, t) => it.fish?.forEach((f) => { const a = t * f.s + f.p; f.g.position.set(Math.cos(a) * f.r, f.y + Math.sin(a * 1.7) * .03, .03 + Math.sin(a) * .1); f.g.rotation.y = -a - PI / 2; });
 
 export function makeItem(scene, def, x, z, r) {

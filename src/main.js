@@ -133,7 +133,7 @@ function applyMood() {
    Rooms behind a closed door are skipped entirely; kitchen, living and dining are one open zone. */
 function zoneOf(x, z) {
   if (x > 5.41) return 'hall'; if (x < 1.49 && z > 3.3 && z < 5.59) return 'mbath'; if (x < 1.49 && z >= 5.59 && z < 7.86) return 'gbath';
-  if (x > 3.95 && z > 6.23 && z < 7.87) return 'utility'; if (x < 3.1 && z > 7.3) return 'guest'; return z > 7.3 ? 'hall' : 'master';
+  if (x > 3.95 && z > (PLAN_B ? 5.2 : 6.23) && z < 7.87) return 'utility'; if (x < 3.1 && z > 7.3) return 'guest'; return z > 7.3 ? 'hall' : 'master';
 }
 const LINKS = { master: ['hall', 'master'], guest: ['hall', 'guest'], utility: ['hall', 'utility'], mbath: ['master', 'mbath'], gbath: ['guest', 'gbath'] }; let zoneSig = '', seen = new Set();
 function cullRooms() {
@@ -227,8 +227,8 @@ function addPiece(key, at) {
 let mode = 'walk', yaw = 0, pitch = 0; const pos = new THREE.Vector3(6.3, EYE, 6.3);
 const orbit = new OrbitControls(camera, view); orbit.enabled = false; orbit.enableDamping = true; orbit.maxPolarAngle = 1.5; orbit.minDistance = 3; orbit.maxDistance = 34;
 export const PRESETS = [
-  ['entrance', 'Entrance', [7.4, 6.5], [6.5, 1.2, 1.2]], ['living', 'Living', ...(PLAN_B ? [[6.45, 1.45], [7.5, 1.0, 5.6]] : [[6.35, 6.2], [7.3, 1.15, 2.5]])], ['dining', 'Dining', [5.85, 6.75], [8, 1.2, 8.6]], ['kitchen', 'Kitchen', [4.24, 8.2], [4.45, 1.25, 11]],
-  ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.5, 10.7], [.8, 1.05, 8.3]], ['mbath', 'Master bath', [1.12, 4.55], [.2, 1.35, 3.85]], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [3.62, 3.12], [4.55, 1.15, .4]], ['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]], ['sea', 'Sea balcony', [5.98, .62], [7.8, 1.12, .12]], ['city', 'City balcony', [5.9, 10.6], [8.1, 1.15, 10.95]],
+  ['entrance', 'Entrance', [7.4, 6.5], [6.5, 1.2, 1.2]], ['living', 'Living', ...(PLAN_B ? [[6.25, 5.9], [7.25, 1.05, 1.4]] : [[6.35, 6.2], [7.3, 1.15, 2.5]])], ['dining', 'Dining', [5.85, 6.75], [8, 1.2, 8.6]], ['kitchen', 'Kitchen', [4.24, 8.2], [4.45, 1.25, 11]],
+  ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.5, 10.7], [.8, 1.05, 8.3]], ['mbath', 'Master bath', [1.12, 4.55], [.2, 1.35, 3.85]], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [3.62, 3.12], [4.55, 1.15, .4]], ...(PLAN_B ? [['passage', 'Dressing', [4.7, 4.95], [4.3, 1.35, 2.2]], ['powder', 'Powder room', [4.95, 7.25], [4.35, 1.0, 5.6]]] : [['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]]]), ['sea', 'Sea balcony', ...(PLAN_B ? [[5.95, .85], [7.75, .55, -.05]] : [[5.98, .62], [7.8, 1.12, .12]])], ['city', 'City balcony', ...(PLAN_B ? [[5.95, 10.35], [7.75, .55, 11.25]] : [[5.9, 10.6], [8.1, 1.15, 10.95]])],
 ];
 let preset = 'living';
 function applyView() {
