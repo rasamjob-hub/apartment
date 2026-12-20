@@ -54,7 +54,7 @@ F('chair', '#e8dccb'); F('accent', '#d9c7ac', 'boucle');
 F('bedding', '#eee5d7'); F('throw', '#9b8469'); F('bedBase', '#cbb99f'); F('accentPillow', '#b5572c');
 F('drape', '#cbbba5'); F('garment1', '#8d7f70'); F('garment2', '#453f3b'); F('garment3', '#c9bba8');
 M.drape.side = THREE.DoubleSide;
-F('linen', '#cdbb9f'); F('seat', '#efe6d6'); F('olive', '#5f6a3a'); F('fur', '#f6efe4', 'boucle');
+F('linen', '#cdbb9f'); F('seat', '#efe6d6'); F('olive', '#5f6a3a'); F('fur', '#f6efe4', 'boucle'); F('nookSage', '#b2b89c'); F('nookPeach', '#dba88a'); F('nookChair', '#dcd6cc', 'boucle'); F('nookThrow', '#b9a690'); F('nookRug', '#ddd0bb', 'boucle');
 M.linen.map = M.linen.map.clone(); M.linen.map.repeat.set(3, 3); M.linen.bumpMap = M.linen.map; M.linen.bumpScale = .6; M.linen.emissive.set('#c9b08a'); M.linen.emissiveIntensity = .07;
 std('gingham', { map: T.gingham(), roughness: .95 }); std('block', { map: T.block(), roughness: .95 });
 std('rattan', { color: '#b88a55', roughness: .7 }, 'paint'); std('rope', { color: '#d8bd90', map: T.rings(), bumpMap: T.rings(), bumpScale: 3, roughness: 1 }, 'fabric');
