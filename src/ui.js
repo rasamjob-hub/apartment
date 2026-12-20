@@ -71,7 +71,7 @@ export function createUI(app) {
     if (it.sized) { out.push(h('Length', m(it.v.len)), range('Length', it.minLen || .4, 5, .05, it.v.len, (len) => app.option({ len }))); if (it.v.hgt) out.push(h('Height', m(it.v.hgt)), range('Height', .6, 2.8, .05, it.v.hgt, (hgt) => app.option({ hgt }))); if (it.type === 'archwall') out.push(h('Opening'), seg([[true, 'Arched'], [false, 'Square']], it.v.arch !== false, (arch) => app.option({ arch }))); }
     if (it.id === 'sink') out.push(...tapControls(S));
     if (it.type === 'linenWall') out.push(h('Wall design'), seg([['moulded', 'Moulded arcs'], ['panels', 'Seamed panels']], it.v.mode || 'moulded', (mode) => app.option({ mode })));
-    if (it.type === 'sofaBed') out.push(h('Use as'), seg([['sofa', 'Sofa'], ['bed', 'Bed']], it.v.state || 'sofa', (state) => app.option({ state })));
+    if (it.type === 'sofaBed') out.push(h('Use as'), seg([['sofa', 'Daybed'], ['bed', 'Pull-out bed']], it.v.state || 'sofa', (state) => app.option({ state })));
     if (it.type === 'table') out.push(h('Table mode'), seg([['wall', 'Wall console'], ['half', 'Everyday 3-seat'], ['full', 'Full 6-seat']], it.v.state || 'wall', (state) => app.option({ state })));
     if (it.type === 'cinemaBeam') out.push(h('Projector screen'), seg([['up', 'Rolled up'], ['down', 'Down'], ['movie', 'Down + movie']], it.v.state || 'up', (state) => app.option({ state })));
     if (it.type === 'archHead') out.push(h('Headwall'), seg([['halo', 'Halo arch'], ['floral', 'Floral arch'], ['fluted', 'Fluted walnut'], ['linen', 'Linen + art']], it.v.mode || 'halo', (mode) => app.option({ mode })));

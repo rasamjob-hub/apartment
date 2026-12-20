@@ -56,8 +56,8 @@ const DOORS = [
   { id: 'main', axis: 'z', c: [8.94, 6.16], w: 1.1, t: .22, hinge: 'min', swing: 1, leaf: true }, // opens: the lift lobby outside is built too
   { id: 'master', axis: 'z', c: PLAN_B ? [5.87, B_DOOR.t0] : [5.87, 5.54], w: PLAN_B ? B_DOOR.t1 - B_DOOR.t0 : 1.12, t: .22, hinge: PLAN_B ? 'min' : 'max', swing: 1, ang: 1.52, flush: true }, // Plan B: hinged on the desk side so the open door leaves the walk-in clear,
   { id: 'guest', axis: 'z', c: [3.405, 8.6], w: .96, t: .15, hinge: 'min', swing: -1, ang: 1.5 },
-  ...(PLAN_B ? [] : [{ id: 'mbath', axis: 'x', c: [.72, 3.54], w: .9, t: .16, hinge: 'min', swing: -1, ang: 1.4 }]), // Plan B: the walk-in has a pocket door instead (furniture.js 'doorWIC')
-  ...(PLAN_B ? [{ id: 'mbath2', axis: 'x', c: [4.98, 3.54], w: .75, t: .16, hinge: 'max', swing: 1, ang: 1.4 }] : []), // Plan B: the master bath's door
+  ...(PLAN_B ? [] : [{ id: 'mbath', axis: 'x', c: [.72, 3.54], w: .9, t: .16, hinge: 'min', swing: -1, ang: 1.4, cane: true }]), // Plan B: the walk-in has a pocket door instead (furniture.js 'doorWIC')
+  ...(PLAN_B ? [{ id: 'mbath2', axis: 'x', c: [4.98, 3.54], w: .75, t: .16, hinge: 'max', swing: 1, ang: 1.4, cane: true }] : []), // Plan B: the master bath's door
   { id: 'gbath', axis: 'x', c: [.76, 8.51], w: .86, t: .18, hinge: 'min', swing: 1, ang: 1.4 },
   { id: 'utility', axis: 'x', c: [4.95, 8.53], w: .81, t: .14, hinge: PLAN_B ? 'max' : 'min', swing: PLAN_B ? -1 : 1, ang: 1.4 },
 ].map((d) => { const [x, z] = d.c, c = at(x, z), e = d.axis === 'z' ? Z(z + d.w, x) - c[1] : X(x + d.w) - c[0]; return { ...d, c, w: +e.toFixed(4) }; });
@@ -162,6 +162,15 @@ export function buildArchitecture(scene) {
       l.box(lw, lh, .045, M.door, lw / 2, .01, 0);
       l.plane(lw, lh, M.leafDoor, lw / 2, .01 + lh / 2, .024, { ry: 0 }).plane(lw, lh, M.leafDoor, lw / 2, .01 + lh / 2, -.024, { ry: Math.PI });
       for (const s of [-1, 1]) l.box(.05, .26, .012, M.black, lw - .07, .95, s * .03).box(.15, .02, .02, M.black, lw - .12, 1.09, s * .075).box(.02, .02, .06, M.black, lw - .06, 1.09, s * .05);
+    } else if (d.cane) { // matches master wardrobe walnut + woven-cane shutter design seamlessly
+      const cw = lw / 2;
+      for (let i = 0; i < 2; i++) {
+        const cx = cw * (i + .5), W = cw - .005;
+        l.box(W - .05, lh - .08, .018, M.cane, cx, .05, 0);
+        for (const s of [-1, 1]) l.box(.048, lh - .02, .036, M.wood, cx + s * (W / 2 - .024), .02, 0);
+        for (const q of [.02, 1.08, lh - .048]) l.box(W - .096, .048, .036, M.wood, cx, q, 0, { swap: true });
+      }
+      for (const s of [-1, 1]) l.box(.012, .16, .02, M.brass, lw - .04, 1.02, s * .026);
     } else {
       l.box(lw, lh, .04, M.door, lw / 2, .01, 0).box(lw, .1, .046, M.black, lw / 2, .95, 0).box(.006, .93, .043, M.black, lw - .14, .01, 0);
       for (const s of [-1, 1]) l.cyl(.026, .026, .02, M.black, lw - .07, .99, s * .03, { rx: Math.PI / 2, seg: 16 }).box(.14, .02, .016, M.black, lw - .12, .99, s * .065).cyl(.02, .02, .012, M.black, lw - .07, .89, s * .026, { rx: Math.PI / 2, seg: 16 });

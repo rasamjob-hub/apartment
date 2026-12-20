@@ -22,10 +22,11 @@ const $ = (s) => document.querySelector(s), view = $('#view');
 const EYE = 1.65, RAD = .18;
 
 /* ---------- state ---------- */
-{ // on the shared site, switch between the two floor plans (each is its own page)
-  const nav = document.getElementById('plans');
-  if (nav && /\.github\.io$/.test(location.hostname)) {
-    nav.innerHTML = `<a href="${PLAN_B ? '../' : './'}"${PLAN_B ? '' : ' aria-current="page"'} title="Master entered from the entrance hall">Plan A</a><a href="${PLAN_B ? './' : 'plan-b/'}"${PLAN_B ? ' aria-current="page"' : ''} title="Master entered through the builder's doorway">Plan B</a>`;
+{ // switch between the two floor plans (each is its own page on GitHub Pages, or ?plan=b on localhost dev server)
+  const nav = document.getElementById('plans'), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (nav && (local || /\.github\.io$/.test(location.hostname))) {
+    const hrefA = local ? '/' : (PLAN_B ? '../' : './'), hrefB = local ? '/?plan=b' : (PLAN_B ? './' : 'plan-b/');
+    nav.innerHTML = `<a href="${hrefA}"${PLAN_B ? '' : ' aria-current="page"'} title="Master entered from the entrance hall">Plan A</a><a href="${hrefB}"${PLAN_B ? ' aria-current="page"' : ''} title="Master entered through the builder's doorway">Plan B</a>`;
     nav.hidden = false;
   }
 }
@@ -92,7 +93,7 @@ stage('building rooms'); const arch = buildArchitecture(scene);
 const slabMesh = arch.shell.children.find((m) => m.userData.mat === 'cap');
 const items = buildFurniture(scene), byId = Object.fromEntries(items.map((i) => [i.id, i]));
 for (const it of items) if (it.type === 'safetyDoor') arch.doors.push({ id: it.id, get pivot() { return it.leaf; }, base: 0, swing: -1, ang: 1.5, open: 0, cx: it.home.x, cz: it.home.z });
-for (const it of items) if (it.type === 'pocketDoor') arch.doors.push({ id: 'mbath', slide: (t) => it.slide?.(t), open: 0, cx: it.home.x, cz: it.home.z }); // Plan B walk-in: the pocket door opens as you walk up (and links the closet for room culling)
+for (const it of items) if (it.type === 'pocketDoor' && !it.v.loftOnly) arch.doors.push({ id: 'mbath', slide: (t) => it.slide?.(t), open: 0, cx: it.home.x, cz: it.home.z }); // Plan B walk-in: the pocket door opens as you walk up (and links the closet for room culling)
 for (const it of items) if (it.type === 'doorPortal') arch.doors.push({ id: 'shoeCab', slide: (t) => it.slide?.(t), open: 0, cx: it.home.x + .85, cz: it.home.z - .75 }); // the dummy door is the shoe cabinet: it opens as you walk up
 for (const it of items) if (it.type === 'caneDoor') arch.doors.push({ id: it.id, slide: (t) => it.slide?.(t), open: 0, cx: it.home.x, cz: it.home.z - .3 }); // furniture doors open as you walk up, like the real ones
 
@@ -234,7 +235,7 @@ let mode = 'walk', yaw = 0, pitch = 0; const pos = new THREE.Vector3(6.3, EYE, 6
 const orbit = new OrbitControls(camera, view); orbit.enabled = false; orbit.enableDamping = true; orbit.maxPolarAngle = 1.5; orbit.minDistance = 3; orbit.maxDistance = 34;
 export const PRESETS = [
   ['lobby', 'Front door', [11.4, 5.62], [8.5, 1.45, 5.62]], ['entrance', 'Entrance', [7.4, 6.5], [6.5, 1.2, 1.2]], ['living', 'Living', ...(PLAN_B ? [[6.25, 5.9], [7.25, 1.05, 1.4]] : [[6.35, 6.2], [7.3, 1.15, 2.5]])], ['dining', 'Dining', [5.85, 6.75], [8, 1.2, 8.6]], ['kitchen', 'Kitchen', [4.24, 8.2], [4.45, 1.25, 11]],
-  ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.5, 10.7], [.8, 1.05, 8.3]], ['mbath', 'Master bath', ...(PLAN_B ? [[4.95, 5.3], [4.1, 1.3, 3.9]] : [[1.12, 4.55], [.2, 1.35, 3.85]])], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [3.62, 3.12], [4.55, 1.15, .4]], ...(PLAN_B ? [['passage', 'Walk-in closet', [1.15, 3.55], [.45, 1.3, 4.9]], ['powder', 'Powder room', [4.95, 7.55], [4.3, 1.0, 6.6]]] : [['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]]]), ['sea', 'Sea balcony', ...(PLAN_B ? [[5.95, .85], [7.75, .55, -.05]] : [[5.98, .62], [7.8, 1.12, .12]])], ['city', 'City balcony', ...(PLAN_B ? [[5.95, 10.35], [7.75, .55, 11.25]] : [[5.9, 10.6], [8.1, 1.15, 10.95]])],
+  ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.35, 8.35], [1.25, .92, 10.55]], ['mbath', 'Master bath', ...(PLAN_B ? [[4.95, 3.55], [4.5, 1.2, 5.55]] : [[1.12, 3.5], [.65, 1.18, 5.15]])], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [3.62, 3.12], [4.55, 1.15, .4]], ...(PLAN_B ? [['passage', 'Walk-in closet', [1.15, 3.55], [.45, 1.3, 4.9]], ['powder', 'Powder room', [4.95, 7.55], [4.3, 1.0, 6.6]]] : [['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]]]), ['sea', 'Sea balcony', ...(PLAN_B ? [[5.95, .85], [7.75, .55, -.05]] : [[5.98, .62], [7.8, 1.12, .12]])], ['city', 'City balcony', ...(PLAN_B ? [[5.95, 10.35], [7.75, .55, 11.25]] : [[5.9, 10.6], [8.1, 1.15, 10.95]])],
 ];
 let preset = 'living';
 function applyView() {

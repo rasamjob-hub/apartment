@@ -20,18 +20,18 @@ The "Floor plan" button (top bar) draws a dimensioned 2D plan from the live mode
   - Walk-in closet in the old master bath: 7'0" x 4'0" (saree + luggage wardrobe, shoe rack, mirror, peg rail).
   - Powder room behind it: 5'0" x 4'3" (stacked washer-dryer + basin, WC). The partition sits at Plan A's position.
 - Plan B: fridge niche widened (partition beside the fridge removed), fridge 0.31 m further from the guest door.
-- Floor plan tab in both plans, with Download PNG.
-- Bedroom nook (both plans), from the owner's prompt and image: 2-tier oak platform. Upper seat 1.7 x 0.8 m, top 0.56 m plus 0.15 m mattress (stays under the 1.08 m sill). One wide 0.28 m step along the front left, 0.85 x 0.5 m. Six cubbies with books and ceramics. Desk props (laptop, brass lamp, mug, notebook), brass wall sconce, oak AC cover. The arched door keeps the shared house door finish.
-- Plan B walk-in: walnut pocket door that slides into the wardrobe end; the 5" wall end between door and wardrobe is removed (owner to confirm it is blockwork, not RCC).
-- Kitchen (both plans): one 7'1" counter, oven under the hob, microwave in an upper cabinet.
-- Plan B jhula moved clear of the aquarium (about 2'4" gap).
-- Kitchen (both plans): oven under the hob, microwave in an upper cabinet, tall unit removed, so the hob wall is one 7'1" counter.
-- Plan B: jhula moved 0.65 m toward the sofa wall so the aquarium has about 2'4" clear in front for cleaning.
+- Floor plan tab in both plans, with Download PNG. Plan A / Plan B switcher works on both GitHub Pages and localhost.
+- Bedroom nook (both plans): 2-tier oak platform matching the reference photo — flush 1'7½" × 2'7½" (11" high) left landing step beside the arched mirror, raised 4'3" × 2'7½" daybed with 3×2 open cubbies flush below, sheer linen curtain resting on the step, desk props, brass sconce, oak AC cover.
+- Master wardrobe & bath/walk-in doors (both plans): Plan B walk-in pocket door (`doorWIC`), Plan A master bath door (`mbath`) + matching overhead cane loft (`loftA`), and Plan B master bath door (`mbath2`) all match the walnut-and-cane wardrobe design as one continuous unit.
+- Plan B walk-in: walnut-and-cane pocket door that slides into the wardrobe end; the 5" wall end between door and wardrobe is removed (owner to confirm it is blockwork, not RCC).
+- Kitchen (both plans): one 7'1" counter, oven removed (converted to 3 deep storage drawers under the hob), symmetrical fluted-glass upper cabinets, countertop microwave on the dry end of the sink platform.
+- Plan B: jhula centered in the 9'0" living hall; aquarium tower moved beside the fluted TV wall for wide clearance.
+- Master bath restyle (both plans): sand-terrazzo walls, floating oak vanity with stone vessel basin, oval backlit mirror, brass walk-in shower with long lit niche, round jute rug, rattan pendant, wall-hung WC with brass flush plate only (`ni1` and `olive1` removed).
+- Guest bedroom (both plans): low corner minimal-wood cream plaster platform daybed (`6'10½" × 3'4"`, top flush at `1'5¾"` with the window sill) tucked into the south-east corner with a pull-out trundle guest bed below (`6'3" × 3'0"`), soft sage-green throw, block-print Roman blind, side tables and old wooden headboard removed.
 
 ## Open work
-1. Master bath restyle (owner's spa image), first pass pushed, both plans: sand-terrazzo walls (new 'sandstone' in BATHS, default for bath1), floating oak vanity with thick stone top and vessel basin (vanity mode 'float'), oval backlit mirror ('oval'), brass walk-in shower with long lit niche (shower v.brass, v.long), round jute rug (bathMat v.round), rattan pendant 'pend1', olive tree 'olive1' (P.oliveTree), cove light now follows the Plan B bath. To do: view 'mbath' preset and Plan A bath; the olive tree looks sparse and blocks the shower view, so make it fuller or move it to the corner beside the WC; consider dropping the lit shelf niche 'ni1' above the WC (the image has only a brass flush plate); iPhone check.
-2. Guest bedroom (owner's image, not started): replace the sofa cum bed with a window-level platform daybed (top at the guest window sill), with a pull-out bed below. Use as little wood as possible. Remove the side tables. The guest window size and position stay fixed.
-3. Vastu points the owner checks: the master bath now sits nearer the centre and north of the flat (Plan B); the stove makes the cook face south.
+1. Site checks (owner): confirm the 5" wall end removed beside the Plan B walk-in door is blockwork (not RCC), and confirm flat 01's old door opening exists on site for the dummy-door shoe cabinet.
+2. Vastu points the owner checks: the master bath now sits nearer the centre and north of the flat (Plan B); the stove makes the cook face south.
 
 ## Checks before each push
 Build with no errors, open both pages, console clean, look at each room you changed (room buttons), check an iPhone-sized viewport.
