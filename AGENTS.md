@@ -42,7 +42,7 @@ Commit both the `src/` change and the new root `index.html`, then push to `main`
 Local frame for every piece: front faces +z, back at -z, floor at y = 0. Rotation L = -90, R = 90 degrees. Option `flip: 1` mirrors a module left to right.
 
 ## Before you push
-1. `npm run build` with no errors, and copy `dist/index.html` to `index.html`.
+1. `npm run build` with no errors, and copy `dist/index.html` to `index.html` and `dist/plan-b/index.html` to `plan-b/index.html`.
 2. Open the page, check the browser console has no errors, and look at every room you changed (the room buttons at the bottom jump to each view).
 3. Check an iPhone-sized viewport.
 4. Write a short commit message that says what changed in the apartment.
