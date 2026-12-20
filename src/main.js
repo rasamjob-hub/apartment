@@ -90,7 +90,7 @@ function renderMirror() {
 stage('building rooms'); const arch = buildArchitecture(scene);
 const slabMesh = arch.shell.children.find((m) => m.userData.mat === 'cap');
 const items = buildFurniture(scene), byId = Object.fromEntries(items.map((i) => [i.id, i]));
-for (const it of items) if (it.type === 'caneDoor') arch.doors.push({ id: it.id, get pivot() { return it.leaf; }, base: 0, swing: 1, ang: 1.5, open: 0, cx: it.home.x, cz: it.home.z - .3 }); // furniture doors open as you walk up, like the real ones
+for (const it of items) if (it.type === 'caneDoor') arch.doors.push({ id: it.id, slide: (t) => it.slide?.(t), open: 0, cx: it.home.x, cz: it.home.z - .3 }); // furniture doors open as you walk up, like the real ones
 
 const views = buildViews(scene), outdoors = views.group;
 
@@ -290,7 +290,7 @@ function walk(dt) {
 function doors(dt) {
   for (const d of arch.doors) {
     const want = !d.locked && mode === 'walk' && Math.hypot(pos.x - d.cx, pos.z - d.cz) < 1.25 ? 1 : 0; if (Math.abs(want - d.open) < .002) continue;
-    d.open += (want - d.open) * (1 - Math.exp(-dt * 5)); if (Math.abs(want - d.open) < .004) d.open = want; d.pivot.rotation.y = d.base + d.swing * (d.ang || 0) * d.open; dirty();
+    d.open += (want - d.open) * (1 - Math.exp(-dt * 5)); if (Math.abs(want - d.open) < .004) d.open = want; if (d.slide) d.slide(d.open); else d.pivot.rotation.y = d.base + d.swing * (d.ang || 0) * d.open; dirty();
   }
 }
 

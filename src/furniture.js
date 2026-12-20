@@ -501,22 +501,22 @@ P.shoeRack = (k, v = {}) => { // end of the walk-in: lit shoe shelves, a shelf f
   k.box(w - .05, .02, d - .04, M.wood, 0, 2.0, -.01, { swap: true }); k.box(.22, .14, .06, M.nookPeach, -.15, 2.02, 0, { r: .02 }).box(.2, .12, .06, M.sareeTeal, .14, 2.02, 0, { r: .02 });
 };
 P.closetLight = (k) => { k.cyl(.1, .1, .02, M.porcelain, 0, -.02, 0, { seg: 32 }).cyl(.085, .085, .004, M.led, 0, -.024, 0, { seg: 32 }).plane(1.4, 1.4, M.glowDisc, 0, -2.74, 0, { rx: -PI / 2 }); };
-function caneLeaf(w) { // the walk-in door, styled as two more modules of the master wardrobe; hinge at x = 0, leaf towards -x
-  const l = new Kit(), W = w - .01, h = 2.19, y = .06;
-  l.box(W - .06, h - .06, .012, M.cane, -W / 2, y + .03, 0);
-  for (const x of [-.0275, -W / 2, -W + .0275]) l.box(.055, h, .022, M.wood, x, y, .009);
-  for (const q of [y, y + h - .055, y + 1.02]) l.box(W - .11, .055, .022, M.wood, -W / 2, q, .009, { swap: true });
-  l.box(.012, .3, .02, M.brass, -W + .045, .9, .03);
+function slideLeaf(W) { // one sliding leaf in the wardrobe's cane style, centred on x = 0
+  const l = new Kit(), h = 2.19, y = .06;
+  l.box(W - .1, h - .06, .012, M.cane, 0, y + .03, 0);
+  for (const s of [-1, 1]) l.box(.055, h, .026, M.wood, s * (W / 2 - .0275), y, .006);
+  for (const q of [y, y + h - .055, y + 1.02]) l.box(W - .11, .055, .026, M.wood, 0, q, .006, { swap: true });
+  for (const s of [-1, 1]) l.box(.012, .34, .012, M.brass, s * (W / 2 - .03), .85, .024);
   return l.done();
 }
-P.caneDoor = (k, v = {}) => { // fixed loft panel above the walk-in door, matching the wardrobe
-  const w = v.w || .92, cw = w / 2;
-  for (let i = 0; i < 2; i++) {
+P.caneDoor = (k, v = {}) => { // walk-in front: fixed loft panels over a top track for two sliding cane leaves
+  const w = v.w || 1.39, n = Math.round(w / .465), cw = w / n;
+  for (let i = 0; i < n; i++) {
     const x = -w / 2 + cw * (i + .5), W = cw - .006, y = 2.262, h = .525;
     k.box(W - .06, h - .06, .012, M.cane, x, y + .03, .276); for (const s of [-1, 1]) k.box(.055, h, .022, M.wood, x + s * (W / 2 - .0275), y, .285);
     for (const q of [y, y + h - .055]) k.box(W - .11, .055, .022, M.wood, x, q, .285, { swap: true });
   }
-  k.box(w, .012, .03, M.wood, 0, 2.25, .285);
+  k.box(w, .02, .1, M.wood, 0, 2.24, .29).box(w, .012, .006, M.black, 0, .0, .29);
 };
 P.slimMirror = (k) => { k.box(.48, 1.72, .025, M.wood, 0, .3, 0).plane(.44, 1.68, M.mirror, 0, 1.16, .014); };
 P.hookRail = (k) => { // oak peg rail with a tote and a scarf
@@ -710,8 +710,8 @@ P.pendant = (k) => {
   k.cyl(.05, .05, .015, M.black, 0, H - .015, 0).cyl(.004, .004, 1.25, M.black, 0, 1.55, 0, { seg: 6 }).cyl(.05, .05, .02, M.black, 0, 1.54, 0);
   k.lathe([[.05, .3], [.085, .27], [.09, .05], [.06, 0]], M.amberGlass, 0, 1.25, 0).cyl(.055, .055, .015, M.black, 0, 1.235, 0).lathe([[.055, .13], [.13, .09], [.145, .03], [.13, 0]], M.amberGlass, 0, 1.1, 0).ball(.028, M.bulb, 0, 1.4, 0).ball(.028, M.bulb, 0, 1.17, 0);
 };
-P.wardrobe = (k) => { // walnut frames with woven cane panels
-  const w = 3.06, n = 6, cw = w / n; k.box(w, H - .01, .56, M.gap, 0, 0, -.02).box(.02, H, .6, M.wood, -w / 2, 0, 0).box(.02, H, .6, M.wood, w / 2, 0, 0);
+P.wardrobe = (k, v = {}) => { // walnut frames with woven cane panels
+  const n = v.n || 6, w = .51 * n, cw = w / n; k.box(w, H - .01, .56, M.gap, 0, 0, -.02).box(.02, H, .6, M.wood, -w / 2, 0, 0).box(.02, H, .6, M.wood, w / 2, 0, 0);
   for (let i = 0; i < n; i++) {
     const x = -w / 2 + cw * (i + .5), W = cw - .006;
     for (const [y, h] of [[.06, 2.19], [2.262, .525]]) { k.box(W - .06, h - .06, .012, M.cane, x, y + .03, .276); for (const s of [-1, 1]) k.box(.055, h, .022, M.wood, x + s * (W / 2 - .0275), y, .285); for (const q of [y, y + h - .055, ...(h > 1 ? [y + 1.02] : [])]) k.box(W - .11, .055, .022, M.wood, x, q, .285, { swap: true }); }
@@ -1460,6 +1460,7 @@ if (PLAN_B) {
   const set = (id, x, z, deg, w, d, o) => { const r = LIST.find((e) => e[0] === id); r.splice(3, 5, x, z, deg ?? r[5], w ?? r[6], d ?? r[7]); if (o) r[8] = { ...r[8], ...o, v: { ...r[8].v, ...o.v } }; };
   const drop = (id) => { const i = LIST.findIndex((e) => e[0] === id); if (i >= 0) LIST.splice(i, 1); };
   ['feature', 'scL', 'armchair', 'swing', 'fur', 'pillowsW', 'lanternsW', 'hangW', 'nook', 'rope', 'globes', 'flowersE', 'basketE', 'hangE', 'lanternsE'].forEach(drop);
+  set('ward', 2.727, 3.557, 180, 2.57, .6, { v: { n: 5 } }); // one module less: the walk-in takes its place
   set('linenWall', 5.522, 3.87, R, 5.1, .04, { v: { door: [B_DOOR.z0, B_DOOR.z1], end: 6.75, mould: [3.42, 5.62, 3], glow: 4.52 } });
   set('sofa', 6.03, 4.52, R, 2.2, .98, { v: { w: 2.2 } });
   set('coffee', 6.98, 4.52, 0, .6, .6, { v: { r: .3 } });
@@ -1474,7 +1475,7 @@ if (PLAN_B) {
   ['display', 'gal1', 'gal2', 'gal3', 'gl1', 'gl2', 'gl3'].forEach(drop); // the dead-end corridor behind the sofa becomes a walk-in closet
   LIST.push(['sareeWI', 'Saree + luggage wardrobe', 'sareeWardrobe', 5.0, 4.52, L, 1.26, .6, { fixed: 1, nocol: 1, slots: ['wood', 'cabinet'], v: { w: 1.26 } }],
     ['shoeWI', 'Shoe rack', 'shoeRack', 4.355, 4.98, 180, .69, .32, { fixed: 1, nocol: 1, slots: ['wood', 'cabinet'], v: { w: .69, d: .32 } }],
-    ['doorWI', 'Walk-in closet door', 'caneDoor', 4.84, 3.557, 180, .92, .6, { fixed: 1, nocol: 1, slots: ['wood'], v: { w: .92 } }],
+    ['doorWI', 'Walk-in sliding doors', 'caneDoor', 4.5975, 3.557, 180, 1.405, .6, { fixed: 1, nocol: 1, slots: ['wood'], v: { w: 1.405 } }],
     ['lightWI', 'Closet ceiling light', 'closetLight', 4.66, 4.3, 0, .2, .2, { fixed: 1, nocol: 1, y: H }],
     ['mirrorWI', 'Dressing mirror', 'slimMirror', 5.285, 3.56, L, .48, .03, { fixed: 1, nocol: 1, slots: ['wood'] }],
     ['hooksWI', 'Peg rail', 'hookRail', 4.02, 4.35, R, .62, .1, { fixed: 1, nocol: 1 }]);
@@ -1505,7 +1506,7 @@ export function rebuild(it) { // (re)build the meshes for one item from its vari
   it.body.traverse((o) => { if (o.isMesh) o.userData.item = it; });
   it.fish = null;
   it.sway = null;
-  it.leaf = null; if (it.type === 'caneDoor') { const g = caneLeaf(it.v.w || .92); g.position.set((it.v.w || .92) / 2 - .005, 0, .285); g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.leaf = g; }
+  it.leaf = null; if (it.type === 'caneDoor') { const w = it.v.w || 1.39, lw = w / 2 + .01; for (const [x, z] of [[-w / 4, .262], [w / 4, .3]]) { const g = slideLeaf(lw); g.position.set(x, 0, z); g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.leaf = g; } it.slide = (t) => { it.leaf.position.x = w / 4 - (w / 2 - .02) * t; }; } // the leaf on the open side slides over the other
   if (it.type === 'swing' || it.type === 'jhula') { const g = it.type === 'jhula' ? jhulaParts() : swingParts(); g.position.y = H; g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.sway = g; }
   if (it.type === 'unit' && it.v.aquarium !== false) {
     it.fish = Array.from({ length: 9 }, (_, i) => {
