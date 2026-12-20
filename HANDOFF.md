@@ -21,11 +21,15 @@ The "Floor plan" button (top bar) draws a dimensioned 2D plan from the live mode
   - Powder room behind it: 5'0" x 4'3" (stacked washer-dryer + basin, WC). The partition sits at Plan A's position.
 - Plan B: fridge niche widened (partition beside the fridge removed), fridge 0.31 m further from the guest door.
 - Floor plan tab in both plans, with Download PNG.
-- Bedroom nook (both plans), from the owner's image: daybed raised to 0.72 m on a walnut base with open book cubbies, one wide step up on the window side, lower back cushions so the window sill stays clear, reading light raised. The nook window is unchanged.
+- Bedroom nook (both plans), from the owner's prompt and image: 2-tier oak platform. Upper seat 1.7 x 0.8 m, top 0.56 m plus 0.15 m mattress (stays under the 1.08 m sill). One wide 0.28 m step along the front left, 0.85 x 0.5 m. Six cubbies with books and ceramics. Desk props (laptop, brass lamp, mug, notebook), brass wall sconce, oak AC cover. The arched door keeps the shared house door finish.
+- Plan B walk-in: walnut pocket door that slides into the wardrobe end; the 5" wall end between door and wardrobe is removed (owner to confirm it is blockwork, not RCC).
+- Kitchen (both plans): one 7'1" counter, oven under the hob, microwave in an upper cabinet.
+- Plan B jhula moved clear of the aquarium (about 2'4" gap).
+- Kitchen (both plans): oven under the hob, microwave in an upper cabinet, tall unit removed, so the hob wall is one 7'1" counter.
+- Plan B: jhula moved 0.65 m toward the sofa wall so the aquarium has about 2'4" clear in front for cleaning.
 
 ## Open work
-1. **Kitchen (waiting for the owner to choose Plan A, Plan B or both):** more flat counter around the hob. Moving the tall oven/microwave unit to the other end only mirrors the layout. Proposal: oven under the hob, microwave in an upper cabinet, tall unit removed, so the whole 7'1" run is counter. Item `hob` (type `hob`, builder `P.hob`).
-2. Vastu points the owner checks: the master bath now sits nearer the centre and north of the flat (Plan B); the stove makes the cook face south.
+1. Nothing big is open. Vastu points the owner checks: the master bath now sits nearer the centre and north of the flat (Plan B); the stove makes the cook face south.
 
 ## Checks before each push
 Build with no errors, open both pages, console clean, look at each room you changed (room buttons), check an iPhone-sized viewport.

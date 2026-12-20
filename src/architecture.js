@@ -20,7 +20,7 @@ export const WALLS = [
   // east wall, guest + kitchen
   [.22, 11.96, .8, 12.17], [2.78, 11.96, 4.08, 12.17], [5.02, 11.96, 5.76, 12.17],
   // baths
-  [.22, 3.46, .72, 3.62], [1.62, 3.46, 1.77, 8.6], [.22, 5.94, 1.62, 6.12], [.22, 8.42, .76, 8.6],
+  [.22, 3.46, .72, 3.62], [1.62, PLAN_B ? 3.62 : 3.46, 1.77, 8.6], // Plan B: the 5" wall end beside the walk-in door is taken out (only if it is blockwork) so the door can slide into the wardrobe [.22, 5.94, 1.62, 6.12], [.22, 8.42, .76, 8.6],
   // shaft
   [1.77, 4.14, 4.47, 4.28], [1.77, 7.82, 4.29, 7.98], [3.33, 7.98, 3.48, 8.6],
   // Plan B breaks the wall between the fridge niche and the powder room for a wider fridge; a thin new partition closes the powder room
@@ -39,7 +39,7 @@ const OPENINGS = [
   { b: [6.3, 11.02, 8.55, 11.2], sill: 0, head: 2.6, slide: true },
   { b: PLAN_B ? [5.76, B_DOOR.t0, 5.98, B_DOOR.t1] : [5.76, 5.54, 5.98, 6.66], head: 2.28, arch: true }, { b: [5.76, 8.58, 5.98, 9.56], head: 2.28, arch: true },
   { b: [8.83, 6.16, 9.05, 7.26], head: 2.3 }, { b: [8.83, 4.88, 9.05, 5.94], head: 2.2, sill: .002 }, // the old doorway, filled by the shoe cabinet (the sill keeps it solid to walk into)
-  { b: [.72, 3.46, 1.62, 3.62], head: 2.28 }, { b: [.76, 8.42, 1.62, 8.6], head: 2.28 },
+  { b: [.72, 3.46, 1.62, 3.62], head: 2.28 }, ...(PLAN_B ? [{ b: [1.62, 3.46, 1.77, 3.62], head: 2.28 }] : []), { b: [.76, 8.42, 1.62, 8.6], head: 2.28 },
   { b: [4.95, 8.46, 5.76, 8.6], head: 2.28 }, { b: [3.33, 8.6, 3.48, 9.56], head: 2.28 },
   { b: [3.48, 7.98, PLAN_B ? 4.905 : 4.29, 8.6], head: 2.3 }, ...(PLAN_B ? [{ b: [4.98, 3.46, 5.73, 3.62], head: 2.28 }] : []), // soffit over the fridge niche
 ].map((o) => ({ ...o, b: box(o.b) }));
@@ -56,7 +56,7 @@ const DOORS = [
   { id: 'main', axis: 'z', c: [8.94, 6.16], w: 1.1, t: .22, hinge: 'min', swing: 1, leaf: true }, // opens: the lift lobby outside is built too
   { id: 'master', axis: 'z', c: PLAN_B ? [5.87, B_DOOR.t0] : [5.87, 5.54], w: PLAN_B ? B_DOOR.t1 - B_DOOR.t0 : 1.12, t: .22, hinge: PLAN_B ? 'min' : 'max', swing: 1, ang: 1.52, flush: true }, // Plan B: hinged on the desk side so the open door leaves the walk-in clear,
   { id: 'guest', axis: 'z', c: [3.405, 8.6], w: .96, t: .15, hinge: 'min', swing: -1, ang: 1.5 },
-  { id: 'mbath', axis: 'x', c: [.72, 3.54], w: .9, t: .16, hinge: PLAN_B ? 'max' : 'min', swing: PLAN_B ? 1 : -1, ang: 1.4 }, // Plan B: this is the walk-in's door; it folds back against the shaft wall
+  ...(PLAN_B ? [] : [{ id: 'mbath', axis: 'x', c: [.72, 3.54], w: .9, t: .16, hinge: 'min', swing: -1, ang: 1.4 }]), // Plan B: the walk-in has a pocket door instead (furniture.js 'doorWIC')
   ...(PLAN_B ? [{ id: 'mbath2', axis: 'x', c: [4.98, 3.54], w: .75, t: .16, hinge: 'max', swing: 1, ang: 1.4 }] : []), // Plan B: the master bath's door
   { id: 'gbath', axis: 'x', c: [.76, 8.51], w: .86, t: .18, hinge: 'min', swing: 1, ang: 1.4 },
   { id: 'utility', axis: 'x', c: [4.95, 8.53], w: .81, t: .14, hinge: PLAN_B ? 'max' : 'min', swing: PLAN_B ? -1 : 1, ang: 1.4 },

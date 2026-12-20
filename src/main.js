@@ -92,6 +92,7 @@ stage('building rooms'); const arch = buildArchitecture(scene);
 const slabMesh = arch.shell.children.find((m) => m.userData.mat === 'cap');
 const items = buildFurniture(scene), byId = Object.fromEntries(items.map((i) => [i.id, i]));
 for (const it of items) if (it.type === 'safetyDoor') arch.doors.push({ id: it.id, get pivot() { return it.leaf; }, base: 0, swing: -1, ang: 1.5, open: 0, cx: it.home.x, cz: it.home.z });
+for (const it of items) if (it.type === 'pocketDoor') arch.doors.push({ id: 'mbath', slide: (t) => it.slide?.(t), open: 0, cx: it.home.x, cz: it.home.z }); // Plan B walk-in: the pocket door opens as you walk up (and links the closet for room culling)
 for (const it of items) if (it.type === 'doorPortal') arch.doors.push({ id: 'shoeCab', slide: (t) => it.slide?.(t), open: 0, cx: it.home.x + .85, cz: it.home.z - .75 }); // the dummy door is the shoe cabinet: it opens as you walk up
 for (const it of items) if (it.type === 'caneDoor') arch.doors.push({ id: it.id, slide: (t) => it.slide?.(t), open: 0, cx: it.home.x, cz: it.home.z - .3 }); // furniture doors open as you walk up, like the real ones
 
