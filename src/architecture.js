@@ -121,7 +121,7 @@ export function buildArchitecture(scene) {
   ceil.box(xs, .16, zr, M.ceiling, xs / 2, H, zr / 2).box(W - xs, .16, z1 - z0, M.ceiling, (W + xs) / 2, H, (z0 + z1) / 2);
   for (const [a, b] of [[L0, z0], [z1, L1]]) { ceil.box(W - xs, .16, b - a, M.ceiling, (W + xs) / 2, H, (a + b) / 2); for (const x of [6.3, 7.5]) ceil.cyl(.042, .042, .014, M.spot, x, H - .013, (a + b) / 2, { seg: 20 }); }
   // a light cove washes the stone in both baths, and the master bedroom's headwall
-  {     for (const [a, b] of [[zb[0], zb[1]], [zb[2], zb[3]], [.22, zb[0] - .17]]) { const n = (b - a) - .1, c = (a + b) / 2; ceil.box(.014, .014, n, M.led, b0 + .03, H - .045, c).plane(n, .55, M.glowDown, b0 + .0135, H - .045 - .275, c, { ry: Math.PI / 2 }); } }
+  {     for (const [a, b, x0] of [PLAN_B ? [mb[1], mb[3], mb[0]] : [zb[0], zb[1], b0], [zb[2], zb[3], b0], [.22, zb[0] - .17, b0]]) { const n = (b - a) - .1, c = (a + b) / 2; ceil.box(.014, .014, n, M.led, x0 + .03, H - .045, c).plane(n, .55, M.glowDown, x0 + .0135, H - .045 - .275, c, { ry: Math.PI / 2 }); } }
   // recessed downlights
   const spots = [[7.4, 2.2], [7.4, 3.6], [7.4, 5], [7.4, 6.7], [7.4, 8.1], [7.4, 9.7], [4.6, 9.1], [4.6, 10.2], [4.6, 11.3], [5.3, 4.6], [5.3, 5.9], [5.3, 7.9],
     [1, 1.2], [1, 2.8], [3.4, 2.7], [4.9, 1], [1, 9], [2.6, 9], [2.6, 11.4], [.9, 4.6], [.9, 7.3], [3.885, 8.3]];

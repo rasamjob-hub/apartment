@@ -854,6 +854,21 @@ P.curtains = (k, v) => {
 const archShape = (r, h) => { const s = new THREE.Shape(); s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, h - r); s.absarc(0, h - r, r, 0, PI, false); s.closePath(); return s; };
 // Floating vanity: fluted walnut with an oval vessel (master) or a drawer unit with a stone bowl (guest). Back at z = -.22.
 P.vanity = (k, v) => {
+  if (v.mode === 'float') { // floating oak drawer unit, thick sand-stone top, stone vessel basin, brass wall tap, candle, plant, basket below
+    const w = v.w || .9, d = .46, y0 = .38, tY = .86;
+    k.box(w - .04, tY - .06 - y0, d - .04, M.bathOak, 0, y0, -.01, { r: .01 }).box(w - .1, .006, .004, M.gap, 0, y0 + .2, d / 2 - .03).box(.004, tY - .07 - y0, .004, M.gap, 0, y0 + .005, d / 2 - .029);
+    for (const s of [-1, 1]) k.box(.16, .014, .02, M.bathOak, s * w / 4, y0 + .3, d / 2 - .02, { r: .005 });
+    k.box(w, .07, d, M.basinStone, 0, tY - .07, 0, { r: .01 });
+    k.box(w - .1, .005, d - .12, M.led, 0, y0 - .005, 0).plane(w + .1, .3, M.glowDown, 0, y0 - .15, -d / 2 + .003);
+    k.lathe([[0, 0], [.08, 0], [.15, .03], [.2, .1], [.205, .135], [.19, .135], [.18, .1], [.14, .05], [0, .04]], M.basinStone, 0, tY, .02, { seg: 44 });
+    k.cyl(.028, .028, .016, M.brass, 0, tY + .3, -d / 2 + .008, { rx: PI / 2 }).tube([[0, tY + .3, -d / 2 + .01], [0, tY + .3, -.06], [0, tY + .28, -.03]], .011, M.brass, { rs: 10 }).box(.012, .05, .012, M.brass, .07, tY + .27, -d / 2 + .02);
+    k.cyl(.04, .04, .09, M.amberGlass, w / 2 - .1, tY, .1).ball(.009, M.flame, w / 2 - .1, tY + .1, .1, { s: [.8, 1.8, .8] });
+    vase(k, 'round', -w / 2 + .12, tY, -.1, .85, M.clay); sprig(k, -w / 2 + .12, tY + .14, -.1, .4, 9, M.leaf, .55);
+    k.cyl(.027, .027, .12, M.bottle, w / 2 - .13, tY, -.14).cyl(.005, .005, .04, M.brass, w / 2 - .13, tY + .12, -.14);
+    k.lathe([[0, 0], [.14, 0], [.16, .24], [.15, .24], [.13, .02], [0, .02]], M.jute, -w / 2 + .2, 0, .02);
+    for (const [x, y] of [[-.05, .2], [.05, .2], [0, .27]]) k.cyl(.045, .045, .2, M.towel, -w / 2 + .2 + x, y, .02, { rz: PI / 2, seg: 16 });
+    return;
+  }
   const flute = v.mode !== 'drawer', w = .78, d = .44, fm = v.oak || !flute ? M.bathOak : M.wood, under = flute ? .34 : .44, topY = flute ? .776 : .8;
   if (flute) {
     k.box(w - .02, .4, d - .03, M.gap, 0, .34, -.015);
@@ -877,6 +892,7 @@ P.vanity = (k, v) => {
 };
 // Mirror, flat on the wall (z = 0): arched with a brass edge and a halo, or a round timber ring with a glowing halo.
 P.bathMirror = (k, v) => {
+  if (v.shape === 'oval') { const sy = 1.55; k.plane(1.1, 1.6, M.glowDisc, 0, 0, .002).add(new THREE.CircleGeometry(.3, 56).scale(1, sy, 1), M.mirrorBath, 0, 0, .03, { keepUV: true }).add(new THREE.TorusGeometry(.306, .01, 8, 72).scale(1, sy, 1), M.brass, 0, 0, .024, { keepUV: true }).add(new THREE.TorusGeometry(.33, .006, 6, 72).scale(1, sy, 1), M.led, 0, 0, .008, { keepUV: true }); return; }
   if (v.shape === 'round') {
     k.plane(1.1, 1.1, M.glowRing, 0, 0, .002).add(new THREE.CircleGeometry(.3, 56), M.mirrorBath, 0, 0, .03, { keepUV: true }).add(new THREE.TorusGeometry(.318, .026, 10, 64), M.bathOak, 0, 0, .022, { keepUV: true }).add(new THREE.TorusGeometry(.35, .005, 6, 64), M.led, 0, 0, .006, { keepUV: true });
     return;
@@ -915,21 +931,33 @@ P.shower = (k, v) => {
   } else {
     k.box(w, .012, dep, M.pebble, 0, 0, -dep / 2).box(w, .045, .07, BM, 0, 0, 0, { r: .012 }).box(.8, 2, .01, M.glass, -.28, .045, 0).box(.8, .012, .012, M.brass, -.28, 2.04, 0).box(.012, 2, .012, M.brass, -.68, .045, 0);
     for (const y of [.35, 1.0, 1.7]) k.box(.035, .07, .022, M.brass, -.665, y, 0);
-    k.cyl(.011, .011, .5, M.black, .2, 2.3, bz + .3).cyl(.12, .12, .014, M.black, .2, 2.285, bz + .3, { seg: 36 }).cyl(.04, .04, .01, M.black, .2, 2.79, bz + .3, { seg: 20 });
+    k.cyl(.011, .011, .5, M.brass, .2, 2.3, bz + .3).cyl(.12, .12, .014, M.brass, .2, 2.285, bz + .3, { seg: 36 }).cyl(.04, .04, .01, M.brass, .2, 2.79, bz + .3, { seg: 20 });
   }
-  const vx = framed ? .22 : -.3;
-  k.cyl(.042, .042, .014, M.black, vx, 1.073, bz, { rx: PI / 2 }).box(.014, .065, .02, M.black, vx, 1.05, bz + .018, { rz: .5 });
-  k.box(.03, .06, .03, M.black, -.28, 1.45, bz + .015).cyl(.012, .012, .2, M.black, -.28, 1.26, bz + .05).tube([[-.28, 1.28, bz + .03], [-.34, .95, bz + .1], [-.2, .75, bz + .06], [vx, 1.03, bz + .02]], .006, M.black, { rs: 5 });
+  const vx = framed ? .22 : -.3, FM = v.brass ? M.brass : M.black;
+  k.cyl(.042, .042, .014, FM, vx, 1.073, bz, { rx: PI / 2 }).box(.014, .065, .02, FM, vx, 1.05, bz + .018, { rz: .5 });
+  k.box(.03, .06, .03, FM, -.28, 1.45, bz + .015).cyl(.012, .012, .2, FM, -.28, 1.26, bz + .05).tube([[-.28, 1.28, bz + .03], [-.34, .95, bz + .1], [-.2, .75, bz + .06], [vx, 1.03, bz + .02]], .006, FM, { rs: 5 });
   if (framed) { // lit niche
     const x = -.24, y = 1.2, nw = .5; for (const s of [-1, 1]) k.box(.025, .3, .05, BM, x + s * (nw / 2 + .0125), y - .01, bz + .025);
     k.box(nw + .05, .025, .05, BM, x, y + .29, bz + .025).box(nw + .05, .025, .05, BM, x, y - .035, bz + .025).box(nw, .27, .006, BM, x, y - .01, bz + .003).box(nw - .04, .006, .01, M.led, x, y + .284, bz + .04).plane(nw, .26, M.glowDown, x, y + .15, bz + .008);
     k.cyl(.022, .022, .12, M.bottle, x - .14, y - .01, bz + .05).cyl(.026, .026, .1, M.bottle, x + .02, y - .01, bz + .05).cyl(.03, .03, .06, M.ceramic, x + .15, y - .01, bz + .05);
+  } else if (v.long) { // long lit niche across the back wall, with a trailing plant and bottles
+    const nw = w - .2, y = 1.15, nh = .26; k.box(nw, nh, .006, BM, 0, y, bz + .003).box(nw, .02, .05, BM, 0, y - .02, bz + .025).box(nw, .02, .05, BM, 0, y + nh, bz + .025);
+    k.box(nw - .04, .006, .01, M.led, 0, y + nh - .006, bz + .04).plane(nw, nh, M.glowDown, 0, y + nh / 2, bz + .008);
+    vase(k, 'round', -.25, y, bz + .045, .6, M.bisque); sprig(k, -.25, y + .08, bz + .045, .3, 8, M.leaf, .7);
+    for (const [x, h] of [[.25, .14], [.31, .12]]) k.cyl(.022, .022, h, M.amberGlass, x, y, bz + .05).cyl(.006, .006, .03, M.black, x, y + h, bz + .05);
+    k.cyl(.02, .02, .03, M.ceramic, .38, y, bz + .05);
   } else { // arched niche with a candle, set into the stone
     const x = -.34, y = 1.1; k.add(new THREE.ExtrudeGeometry(archShape(.17, .4), { depth: .045, bevelEnabled: false, curveSegments: 24 }), M.clay, x, y, bz).add(new THREE.ShapeGeometry(archShape(.135, .36), 24), M.bathTile2, x, y + .01, bz + .047, { keepUV: true }).plane(.7, .7, M.glowDisc, x, y + .2, bz + .05);
     k.cyl(.03, .03, .07, M.ceramic, x + .02, y + .012, bz + .1).ball(.008, M.flame, x + .02, y + .09, bz + .1, { s: [.8, 1.8, .8] }).cyl(.02, .02, .13, M.bottle, x - .07, y + .012, bz + .1);
   }
 };
-P.bathMat = (k) => { k.box(.5, .018, .8, M.bathMat, 0, 0, 0, { r: .008 }); k.box(.46, .0185, .02, M.gap, 0, 0, .34).box(.46, .0185, .02, M.gap, 0, 0, -.34); };
+P.bathMat = (k, v) => { if (v.round) { k.cyl(.45, .45, .012, M.jute, 0, 0, 0, { seg: 48 }); for (const r of [.18, .3, .42]) k.add(new THREE.TorusGeometry(r, .006, 4, 48), M.rattan, 0, .012, 0, { rx: PI / 2 }); return; } k.box(.5, .018, .8, M.bathMat, 0, 0, 0, { r: .008 }); k.box(.46, .0185, .02, M.gap, 0, 0, .34).box(.46, .0185, .02, M.gap, 0, 0, -.34); };
+P.oliveTree = (k, v) => { // potted olive: stone pot, slim trunk, airy branches of small grey-green leaves
+  const h = v.h || 1.7; k.lathe([[0, 0], [.13, 0], [.19, .36], [.18, .37], [.17, .36], [0, .34]], M.basinStone, 0, 0, 0, { seg: 32 }).cyl(.17, .17, .01, M.soil || M.gap, 0, .34, 0, { seg: 24 });
+  k.tube([[0, .34, 0], [.02, .7, .01], [-.01, 1.0, 0], [.03, 1.25, .02]], .02, M.wood, { rs: 6 });
+  const tips = [[-.25, 1.25, .05], [.28, 1.35, -.05], [-.1, h, .12], [.15, h - .05, .15], [-.3, h - .2, -.12], [.32, h - .25, .1], [0, h + .05, -.15], [.05, 1.0, .25]];
+  for (const [x, y, z] of tips) { const b = [.02, Math.min(y - .25, 1.2), .01]; k.tube([b, [x * .5, (b[1] + y) / 2, z * .5], [x, y, z]], .007, M.wood, { rs: 4 }); sprig(k, x, y - .2, z, .4, 12, M.leafSoft, .6); }
+};
 P.towelBasket = (k) => {
   k.lathe([[0, 0], [.1, 0], [.125, .2], [.115, .2], [.1, .02], [0, .02]], M.jute, 0, 0, 0);
   for (const [y, x, r] of [[.16, -.03, .04], [.16, .05, .04], [.215, .01, .038]]) k.cyl(r, r, .19, M.towel, x, y - .095 + .02, 0, { rz: PI / 2, seg: 18 });
@@ -1484,12 +1512,14 @@ const LIST = [
   ['consoleG', 'Floating console + art', 'console', 2.87, 10.22, L, 1.05, .3, { sz: .85, fixed: 1, slots: ['wood'], v: { len: 1.05 } }],
   ['mirrorG', 'Full-length mirror (guest)', 'mirror', 3.005, 9.25, L, .82, .05, { fixed: 1 }],
   ['curtG', 'Guest curtains', 'curtains', 1.61, 10.875, 180, 2.6, .1, { fixed: 1, nocol: 1, curtain: 1, v: { w: 2.35 } }],
-  ['van1', 'Master vanity', 'vanity', 0.44, 3.97, R, .78, .44, { fixed: 1, slots: ['wood', 'stone'], v: { mode: 'flute' } }],
-  ['mir1', 'Arched backlit mirror', 'bathMirror', 0.213, 3.97, R, .7, .03, { fixed: 1, nocol: 1, y: 1.72, v: { shape: 'arch' } }],
+  ['van1', 'Master vanity', 'vanity', 0.44, 3.97, R, .9, .46, { fixed: 1, slots: ['bathOak'], v: { mode: 'float' } }],
+  ['mir1', 'Oval backlit mirror', 'bathMirror', 0.213, 3.97, R, .62, .03, { fixed: 1, nocol: 1, y: 1.55, v: { shape: 'oval' } }],
   ['ni1', 'Lit shelf niche', 'bathNiche', 0.213, 4.58, R, .42, .16, { fixed: 1, nocol: 1, y: 1.78, slots: ['wood', 'towel'], v: { mode: 'walnut' } }],
   ['wc1', 'Master WC', 'wc', 0.48, 4.58, R, .38, .54, { fixed: 1, v: { plate: 'brass' } }],
-  ['sh1', 'Master shower', 'shower', 0.81, 4.82, 180, 1.36, .02, { sx: .895, fixed: 1, v: { mode: 'framed' } }],
-  ['mat1', 'Bath mat', 'bathMat', 1.06, 4.0, 0, .5, .8, { flat: 1, slots: ['bathMat'] }],
+  ['sh1', 'Master shower', 'shower', 0.81, 4.82, 180, 1.36, .02, { sx: .895, fixed: 1, v: { mode: 'walkin', brass: 1, long: 1 } }],
+  ['mat1', 'Round jute rug', 'bathMat', 1.0, 4.2, 0, .9, .9, { flat: 1, round: 1, v: { round: 1 } }],
+  ['pend1', 'Rattan pendant', 'rattanLamp', .62, 3.97, 0, .42, .42, { fixed: 1, nocol: 1 }],
+  ['olive1', 'Olive tree', 'oliveTree', 1.2, 5.25, 0, .38, .38, { round: 1 }],
   ['van2', 'Guest vanity', 'vanity', 0.44, 7.205, R, .78, .44, { fixed: 1, slots: ['bathOak', 'stone'], v: { mode: 'flute', oak: 1 } }],
   ['mir2', 'Arched backlit mirror', 'bathMirror', 0.213, 7.205, R, .7, .03, { fixed: 1, nocol: 1, y: 1.72, v: { shape: 'arch' } }],
   ['ni2', 'Lit shelf niche', 'bathNiche', 0.213, 6.595, R, .42, .16, { fixed: 1, nocol: 1, y: 1.78, slots: ['bathOak', 'towel'], v: { mode: 'oak' } }],
@@ -1541,7 +1571,7 @@ if (PLAN_B) {
   ['display', 'gal1', 'gal2', 'gal3', 'gl1', 'gl2', 'gl3'].forEach(drop); // the dead-end corridor behind the sofa becomes the master bath
   // master bath, swapped into the old passage (4'3" x 9'2"): vanity and WC on the shaft wall, shower at the far end
   set('van1', 4.23, 4.2, R); set('mir1', 4.013, 4.2, R); set('wc1', 4.28, 5.0, R); set('ni1', 4.013, 5.0, R);
-  set('sh1', 4.655, 5.475, 180, null, null, { sx: .949 }); set('mat1', 4.85, 4.35, 0);
+  set('sh1', 4.655, 5.475, 180, null, null, { sx: .949 }); set('mat1', 4.85, 4.4, 0); set('pend1', 4.4, 4.2, 0); set('olive1', 5.08, 5.2, 0);
   // walk-in closet in the old master bath (4'0" x 7'0"): saree + luggage wardrobe on the outer wall, shoes at the end, mirror and pegs on the shaft wall
   LIST.push(['sareeWI', 'Saree + luggage wardrobe', 'sareeWardrobe', .5, 4.56, R, 1.26, .6, { fixed: 1, nocol: 1, slots: ['wood', 'cabinet'], v: { w: 1.26 } }],
     ['shoeWI', 'Shoe rack', 'shoeRack', 1.075, 5.35, 180, .69, .32, { fixed: 1, nocol: 1, slots: ['wood', 'cabinet'], v: { w: .69, d: .32 } }],

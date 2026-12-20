@@ -154,7 +154,7 @@ function setMat(m, v) {
   if (k === 'wood') m.map = T.wood(v); else if (/^(stone|travertine)$/.test(m.name)) m.map = T.stone(v); else m.color.set(v);
 }
 function applySurfaces() {
-  setMat(M.wall, S.wall); setMat(M.cabinet, S.cabinet); setMat(M.stone, S.stone); for (const [m, key] of [[M.bathTile, S.bath1], [M.bathTile2, S.bath2]]) { const t = T.bathWall(key); m.map = t.map; m.bumpMap = t.bump; m.bumpScale = key === 'zellige' ? 5 : key === 'limestone' ? 1.6 : 1; m.roughness = key === 'tadelakt' ? .55 : key === 'zellige' ? .2 : .38; m.needsUpdate = true; }
+  setMat(M.wall, S.wall); setMat(M.cabinet, S.cabinet); setMat(M.stone, S.stone); for (const [m, key] of [[M.bathTile, S.bath1], [M.bathTile2, S.bath2]]) { const t = T.bathWall(key); m.map = t.map; m.bumpMap = t.bump; m.bumpScale = key === 'zellige' ? 5 : key === 'limestone' ? 1.6 : key === 'sandstone' ? .6 : 1; m.roughness = key === 'tadelakt' || key === 'sandstone' ? .6 : key === 'zellige' ? .2 : .38; m.needsUpdate = true; }
   setMat(M.door, S.door); const d = T.leafDoor(S.door); M.leafDoor.map = d.map; M.leafDoor.bumpMap = d.bump; setMat(M.wood, S.wood); setMat(M.tableWood, S.tableWood);
   M.ceiling.color.set(S.wall).lerp(new THREE.Color('#fffaf2'), .6);
   const f = T.FLOORS[S.floor]; M.floor.map = T.floorTex(S.floor); M.floor.roughness = f.rough; fu.reflR.value = .0012 + f.rough * .012;

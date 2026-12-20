@@ -189,10 +189,10 @@ export const stone = (k) => memo('stone:' + k, () => {
 });
 
 /* ---------- bathroom surfaces ---------- */
-export const BATHS = { limestone: { name: 'Ribbed limestone' }, tadelakt: { name: 'Warm tadelakt' }, microcement: { name: 'Greige microcement' }, zellige: { name: 'Sage zellige' }, slate: { name: 'Smoked slate' } };
+export const BATHS = { sandstone: { name: 'Sand terrazzo' }, limestone: { name: 'Ribbed limestone' }, tadelakt: { name: 'Warm tadelakt' }, microcement: { name: 'Greige microcement' }, zellige: { name: 'Sage zellige' }, slate: { name: 'Smoked slate' } };
 export const bathWall = (key) => memo('bath:' + key, () => {
   if (key === 'zellige') return tile('mist');
-  const S = 1024, [c, g] = canvas(S), [b, k] = canvas(S), base = { limestone: '#cfc1ae', tadelakt: '#dcc7a6', microcement: '#cbc2b5', slate: '#5d5a55' }[key];
+  const S = 1024, [c, g] = canvas(S), [b, k] = canvas(S), base = { limestone: '#cfc1ae', tadelakt: '#dcc7a6', microcement: '#cbc2b5', slate: '#5d5a55', sandstone: '#d6c6ae' }[key];
   g.fillStyle = base; g.fillRect(0, 0, S, S); k.fillStyle = '#808080'; k.fillRect(0, 0, S, S);
   if (key === 'limestone') {
     for (let i = 0; i < 170; i++) { g.fillStyle = shade(base, rnd() < .5 ? rr(.8, .95) : rr(1.05, 1.15), rr(.04, .15)); g.fillRect(0, rnd() * S, S, rr(1, 7)); }
@@ -201,6 +201,10 @@ export const bathWall = (key) => memo('bath:' + key, () => {
   } else if (key === 'tadelakt') {
     for (let i = 0; i < 46; i++) { g.strokeStyle = shade(base, rr(.88, 1.12), rr(.08, .18)); g.lineWidth = rr(18, 60); g.beginPath(); g.arc(rnd() * S, rnd() * S, rr(70, 220), rnd() * 6, rnd() * 6 + rr(.8, 2)); g.stroke(); }
     clouds(k, 0, 0, S, S, '#ffffff', .25, 14);
+  } else if (key === 'sandstone') { // warm sandy terrazzo: fine speckle plus a few larger chips
+    for (let i = 0; i < 16000; i++) { g.fillStyle = shade(base, rr(.72, 1.2), rr(.15, .4)); g.fillRect(rnd() * S, rnd() * S, rr(1, 2.4), rr(1, 2.4)); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = shade(base, rnd() < .5 ? rr(.6, .8) : rr(1.08, 1.2), .5); g.beginPath(); g.arc(rnd() * S, rnd() * S, rr(1.5, 4), 0, 7); g.fill(); }
+    clouds(k, 0, 0, S, S, '#ffffff', .12, 20);
   } else if (key === 'microcement') {
     for (let i = 0; i < 7000; i++) { g.fillStyle = shade(base, rr(.8, 1.15), .22); g.fillRect(rnd() * S, rnd() * S, 1.6, 1.6); }
   } else {

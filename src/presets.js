@@ -1,7 +1,7 @@
 // Whole-apartment palettes, swatches and lighting moods.
 export const STYLES = {
   warm: { name: 'Warm Organic Modern', note: 'Yours: walnut, linen, sage, clay',
-    wall: '#efe6d8', floor: 'marble', cabinet: '#e3d8c8', stone: 'calacatta', base: '#77836a', tile: 'olive', bath1: 'limestone', bath2: 'limestone', panel: '#e9dcc6', door: 'walnut', wood: 'walnut', tableWood: 'oak',
+    wall: '#efe6d8', floor: 'marble', cabinet: '#e3d8c8', stone: 'calacatta', base: '#77836a', tile: 'olive', bath1: 'sandstone', bath2: 'limestone', panel: '#e9dcc6', door: 'walnut', wood: 'walnut', tableWood: 'oak',
     sofa: '#e9dfcf', fabric: 'boucle', cushion: '#78863c', rug: '#5d6740', chair: '#cfa678', accent: '#d9c7ac', art: 'terracotta', bedding: '#eee5d7', pillow: '#b5572c', throw: '#9b8469', jute: '#cfae7f', drape: '#cbbba5' },
   scandi: { name: 'Scandi Light Oak', note: 'Pale oak, soft white, misty blue',
     wall: '#f3f1ec', floor: 'oak', cabinet: '#f1efe9', stone: 'white', base: '#a3b2a6', tile: 'mist', bath1: 'microcement', bath2: 'zellige', panel: '#f3ede2', door: 'oak', wood: 'oak', tableWood: 'oak',

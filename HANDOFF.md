@@ -29,7 +29,9 @@ The "Floor plan" button (top bar) draws a dimensioned 2D plan from the live mode
 - Plan B: jhula moved 0.65 m toward the sofa wall so the aquarium has about 2'4" clear in front for cleaning.
 
 ## Open work
-1. Nothing big is open. Vastu points the owner checks: the master bath now sits nearer the centre and north of the flat (Plan B); the stove makes the cook face south.
+1. Master bath restyle (owner's spa image), first pass pushed, both plans: sand-terrazzo walls (new 'sandstone' in BATHS, default for bath1), floating oak vanity with thick stone top and vessel basin (vanity mode 'float'), oval backlit mirror ('oval'), brass walk-in shower with long lit niche (shower v.brass, v.long), round jute rug (bathMat v.round), rattan pendant 'pend1', olive tree 'olive1' (P.oliveTree), cove light now follows the Plan B bath. To do: view 'mbath' preset and Plan A bath; the olive tree looks sparse and blocks the shower view, so make it fuller or move it to the corner beside the WC; consider dropping the lit shelf niche 'ni1' above the WC (the image has only a brass flush plate); iPhone check.
+2. Guest bedroom (owner's image, not started): replace the sofa cum bed with a window-level platform daybed (top at the guest window sill), with a pull-out bed below. Use as little wood as possible. Remove the side tables. The guest window size and position stay fixed.
+3. Vastu points the owner checks: the master bath now sits nearer the centre and north of the flat (Plan B); the stove makes the cook face south.
 
 ## Checks before each push
 Build with no errors, open both pages, console clean, look at each room you changed (room buttons), check an iPhone-sized viewport.
