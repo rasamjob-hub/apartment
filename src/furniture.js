@@ -518,6 +518,45 @@ P.caneDoor = (k, v = {}) => { // walk-in front: fixed loft panels over a top tra
   }
   k.box(w, .02, .1, M.wood, 0, 2.24, .29).box(w, .012, .006, M.black, 0, .0, .29);
 };
+/* front door, seen from the lift lobby: the flat's two original doors, one real (behind a safety door) and one a shoe cabinet made to match */
+function safetyLeaf(k, cx, cz, w, h, solid, pull) { // walnut frame, two brass jaali panels; solid = a carved panel right behind (the shoe cabinet), else fly mesh
+  const st = .085, y0 = .02, mid = 1.0;
+  for (const s of [-1, 1]) k.box(st, h, .045, M.wood, cx + s * (w / 2 - st / 2), y0, cz);
+  for (const [y, hh] of [[y0, .15], [y0 + mid, .1], [y0 + h - st, st]]) k.box(w - 2 * st, hh, .045, M.wood, cx, y, cz, { swap: true });
+  const iw = w - 2 * st;
+  for (const [y0b, y1b] of [[y0 + .15, y0 + mid], [y0 + mid + .1, y0 + h - st]]) {
+    k.add(new THREE.PlaneGeometry(iw, y1b - y0b), M.doorJaali, cx, (y0b + y1b) / 2, cz + .006);
+    if (!solid) k.plane(iw, y1b - y0b, M.flyMesh, cx, (y0b + y1b) / 2, cz - .012);
+  }
+  if (solid) k.plane(w - .02, h - .02, M.leafDoor, cx, y0 + h / 2, cz - .02);
+  const px = cx + pull * (w / 2 - .045);
+  k.box(.018, .42, .018, M.brass, px, .8, cz + .06); for (const y of [.84, 1.18]) k.box(.012, .012, .04, M.brass, px, y, cz + .035);
+  k.box(.05, .14, .01, M.brass, px, 1.3, cz + .027).cyl(.007, .007, .012, M.black, px, 1.36, cz + .03, { rx: PI / 2, seg: 10 });
+}
+P.doorPortal = (k) => { // the end wall of the lobby: walnut casing for both doors, shoe cabinet, bell, name plate, light under the band
+  const D = .15, hd = 2.2, top = 2.62, MAIN = [-1.12, -.089], DUM = [.11, 1.12], c = (a) => (a[0] + a[1]) / 2;
+  for (const s of [-1, 1]) k.box(.06, top, D, M.wood, s * 1.15, 0, D / 2);
+  k.box(.199, hd, D, M.wood, .0105, 0, D / 2).box(2.36, top - hd, D, M.wood, 0, hd, D / 2, { swap: true });
+  k.box(MAIN[1] - MAIN[0], .025, D + .24, M.stone, c(MAIN), 0, D / 2 - .12); // granite threshold through the wall
+  k.box(DUM[1] - DUM[0], hd, D - .05, M.gap, c(DUM), 0, (D - .05) / 2); // shoe cabinet carcass (it also uses the depth of the old doorway)
+  safetyLeaf(k, c(DUM), D - .025, DUM[1] - DUM[0] - .01, hd - .03, true, -1);
+  k.box(.72, .2, .02, M.black, .0105, 2.24, D + .01).plane(.68, .17, M.namePlate, .0105, 2.34, D + .021);
+  k.box(.075, .12, .01, M.brass, .0105, 1.32, D + .005).cyl(.014, .014, .012, M.black, .0105, 1.374, D + .012, { rx: PI / 2, seg: 16 });
+  k.box(2.24, .006, .014, M.led, 0, hd - .008, D - .02).plane(2.24, .7, M.glowDown, 0, hd - .36, D + .03);
+};
+P.safetyDoor = (k) => { k.box(.02, .02, .02, M.wood, -.51, 2.18, 0); }; // the leaf is built in rebuild() so it can swing
+P.toran = (k, v = {}) => { // marigold and mango-leaf toran along the top of the door casing
+  const w = v.w || 2.3, y = v.y || 2.6, n = Math.round(w / .06);
+  k.box(w, .012, .012, M.wood, 0, y, 0);
+  for (let i = 0; i <= n; i++) { const x = -w / 2 + i * w / n; k.ball(.022, i % 2 ? M.marigold : M.marigold2, x, y - .012, .012, { seg: 12 }); if (i % 3 === 1) k.box(.034, .085, .004, M.leaf, x, y - .115, .022, { r: .016 }); }
+  for (const x of [-w / 2, w / 2]) for (let j = 1; j <= 3; j++) k.ball(.02, j % 2 ? M.marigold : M.marigold2, x, y - .012 - j * .042, .014, { seg: 10 });
+};
+P.liftDoor = (k) => { // brushed steel lift doors, floor display and call button
+  k.box(1.1, 2.32, .06, M.liftSteel, 0, 0, .03).box(.9, 2.15, .02, M.black, 0, 0, .065);
+  for (const s of [-1, 1]) k.box(.448, 2.14, .02, M.liftSteel, s * .226, .005, .075);
+  k.box(.3, .12, .03, M.black, 0, 2.38, .03).plane(.26, .1, M.liftDisplay, 0, 2.44, .047);
+  k.box(.09, .2, .015, M.liftSteel, .75, 1.0, .008).cyl(.018, .018, .012, M.porcelain, .75, 1.09, .02, { rx: PI / 2, seg: 16 }).cyl(.018, .018, .012, M.porcelain, .75, 1.04, .02, { rx: PI / 2, seg: 16 });
+};
 P.slimMirror = (k) => { k.box(.48, 1.72, .025, M.wood, 0, .3, 0).plane(.44, 1.68, M.mirror, 0, 1.16, .014); };
 P.hookRail = (k) => { // oak peg rail with a tote and a scarf
   k.box(.62, .07, .02, M.wood, 0, 1.62, .01); for (const x of [-.22, -.075, .075, .22]) k.cyl(.012, .012, .06, M.wood, x, 1.625, .05, { rx: PI / 2, seg: 10 });
@@ -1456,6 +1495,13 @@ const LIST = [
 ];
 /* Plan B: the master is entered through the builder's doorway off the living room (the wall facing the main door is RCC).
    The sofa backs onto that solid wall and faces north to a TV on the outer wall; the entrance gets a console facing the door. */
+// outside the front door, in the lift lobby (the same for both plans)
+LIST.push(['portal', 'Front door wall + shoe cabinet', 'doorPortal', 8.463, 5.62, R, 2.36, .15, { fixed: 1, nocol: 1, slots: ['wood'] }],
+  ['safety', 'Safety door', 'safetyDoor', 8.585, 6.225, R, 1.02, .05, { fixed: 1, nocol: 1, slots: ['wood'] }],
+  ['toran', 'Marigold toran', 'toran', 8.63, 5.62, R, 2.3, .04, { fixed: 1, nocol: 1, v: { w: 2.3 } }],
+  ['matFront', 'Coir doormat', 'juteRug', 8.98, 6.225, R, .9, .55, { flat: 1, nocol: 1, v: { w: .9, d: .55 } }],
+  ['lift', 'Lift', 'liftDoor', 10.25, 6.8, 180, 1.1, .1, { fixed: 1, nocol: 1 }],
+  ['plantLobby', 'Lobby plant', 'plant', 9.95, 4.68, 0, .4, .4, { round: 1, slots: ['clay', 'leaf'], v: { h: 1.25, n: 8, pot: 'clay' } }]);
 if (PLAN_B) {
   const set = (id, x, z, deg, w, d, o) => { const r = LIST.find((e) => e[0] === id); r.splice(3, 5, x, z, deg ?? r[5], w ?? r[6], d ?? r[7]); if (o) r[8] = { ...r[8], ...o, v: { ...r[8].v, ...o.v } }; };
   const drop = (id) => { const i = LIST.findIndex((e) => e[0] === id); if (i >= 0) LIST.splice(i, 1); };
@@ -1470,7 +1516,7 @@ if (PLAN_B) {
   set('acL', 5.52, 4.52, R, null, null, { y: 2.35 });
   set('mirrorE', 5.535, 7.32, R);
   set('desk', 5.05, 1.62, L, 1.2, .5, { v: { w: 1.2 } });
-  set('fridge', 3.635, 7.715, 0, .92, .64, { sx: 1, type: 'fridgeWide' }); LIST.find((e) => e[0] === 'fridge')[2] = 'fridgeWide';
+  set('fridge', 3.95, 7.715, 0, .92, .64, { sx: 1, type: 'fridgeWide' }); LIST.find((e) => e[0] === 'fridge')[2] = 'fridgeWide';
   set('laundry', 4.655, 5.585, 0); LIST.find((e) => e[0] === 'laundry')[1] = 'Stacked washer-dryer + basin';
   ['display', 'gal1', 'gal2', 'gal3', 'gl1', 'gl2', 'gl3'].forEach(drop); // the dead-end corridor behind the sofa becomes a walk-in closet
   LIST.push(['sareeWI', 'Saree + luggage wardrobe', 'sareeWardrobe', 5.0, 4.52, L, 1.26, .6, { fixed: 1, nocol: 1, slots: ['wood', 'cabinet'], v: { w: 1.26 } }],
@@ -1506,7 +1552,8 @@ export function rebuild(it) { // (re)build the meshes for one item from its vari
   it.body.traverse((o) => { if (o.isMesh) o.userData.item = it; });
   it.fish = null;
   it.sway = null;
-  it.leaf = null; if (it.type === 'caneDoor') { const w = it.v.w || 1.39, lw = w / 2 + .01; for (const [x, z] of [[-w / 4, .262], [w / 4, .3]]) { const g = slideLeaf(lw); g.position.set(x, 0, z); g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.leaf = g; } it.slide = (t) => { it.leaf.position.x = w / 4 - (w / 2 - .02) * t; }; } // the leaf on the open side slides over the other
+  it.leaf = null; if (it.type === 'safetyDoor') { const l = new Kit(); safetyLeaf(l, .51, 0, 1.02, 2.17, false, 1); const g = l.done(); g.position.set(-.51, 0, 0); g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.leaf = g; }
+if (it.type === 'caneDoor') { const w = it.v.w || 1.39, lw = w / 2 + .01; for (const [x, z] of [[-w / 4, .262], [w / 4, .3]]) { const g = slideLeaf(lw); g.position.set(x, 0, z); g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.leaf = g; } it.slide = (t) => { it.leaf.position.x = w / 4 - (w / 2 - .02) * t; }; } // the leaf on the open side slides over the other
   if (it.type === 'swing' || it.type === 'jhula') { const g = it.type === 'jhula' ? jhulaParts() : swingParts(); g.position.y = H; g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.sway = g; }
   if (it.type === 'unit' && it.v.aquarium !== false) {
     it.fish = Array.from({ length: 9 }, (_, i) => {

@@ -462,3 +462,19 @@ export const glowDown = () => memo('glowdown', () => { // bright edge at the top
   g.fillStyle = e; g.fillRect(0, 0, 128, 256);
   return tex(c, { repeat: false });
 });
+
+// Brass jaali for the safety doors: overlapping circles, a seamless tile with a transparent background
+export const brassJaali = () => memo('brassJaali', () => {
+  const s = 256, [c, g] = canvas(s); g.clearRect(0, 0, s, s); g.strokeStyle = '#fff'; g.lineWidth = 13;
+  for (const [x, y] of [[0, 0], [s, 0], [0, s], [s, s], [s / 2, s / 2]]) { g.beginPath(); g.arc(x, y, s / 2, 0, Math.PI * 2); g.stroke(); }
+  g.fillStyle = '#fff'; for (const [x, y] of [[s / 2, 0], [0, s / 2], [s, s / 2], [s / 2, s]]) { g.beginPath(); g.arc(x, y, 16, 0, Math.PI * 2); g.fill(); }
+  return tex(c, { size: .2 });
+});
+// Engraved plate: brass letters on dark wood (name plate, lift floor display)
+export const plate = (text, o = {}) => memo('plate:' + text, () => {
+  const w = o.w || 1024, h = o.h || 256, [c, g] = canvas(w, h);
+  g.fillStyle = o.bg || '#211a14'; g.fillRect(0, 0, w, h); g.strokeStyle = o.fg || '#d6ad62';
+  if (o.border !== false) { g.lineWidth = 5; g.strokeRect(18, 18, w - 36, h - 36); }
+  g.fillStyle = o.fg || '#d6ad62'; g.font = o.font || `italic 600 ${Math.round(h * .38)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, w / 2, h / 2 + 4); return tex(c, { repeat: false });
+});

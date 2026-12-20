@@ -24,10 +24,10 @@ export const WALLS = [
   // shaft
   [1.77, 4.14, 4.47, 4.28], [1.77, 7.82, 4.29, 7.98], [3.33, 7.98, 3.48, 8.6],
   // Plan B breaks the wall between the fridge niche and the powder room for a wider fridge; a thin new partition closes the powder room
-  ...(PLAN_B ? [[4.29, 4.28, 4.47, 7.98], [4.47, 7.92, 4.6138, 7.98], [4.5625, 7.98, 4.6138, 8.46]] : [[4.29, 4.28, 4.47, 8.6]]),
+  ...(PLAN_B ? [[4.29, 4.28, 4.47, 7.98], [4.47, 7.92, 4.95, 7.98], [4.905, 7.98, 4.95, 8.6]] : [[4.29, 4.28, 4.47, 8.6]]), // Plan B: the fridge niche runs on to the powder room door, so the fridge sits clear of the guest bedroom door
   // corridor end, utility, guest/kitchen partition
   // Plan B: the passage is no longer the way into the master, so the washer/dryer room takes its far end and becomes a powder room
-  PLAN_B ? [4.47, 5.54, 5.76, 5.68] : [4.47, 6.66, 5.76, 6.8], PLAN_B ? [4.6138, 8.46, 4.95, 8.6] : [4.47, 8.46, 4.95, 8.6], [3.33, 9.56, 3.48, 11.96],
+  PLAN_B ? [4.47, 5.54, 5.76, 5.68] : [4.47, 6.66, 5.76, 6.8], ...(PLAN_B ? [] : [[4.47, 8.46, 4.95, 8.6]]), [3.33, 9.56, 3.48, 11.96],
 ].map(box);
 // Openings: lintel above `head`, sill wall below `sill`
 const OPENINGS = [
@@ -41,7 +41,7 @@ const OPENINGS = [
   { b: [8.83, 6.16, 9.05, 7.26], head: 2.3 },
   { b: [.72, 3.46, 1.62, 3.62], head: 2.28 }, { b: [.76, 8.42, 1.62, 8.6], head: 2.28 },
   { b: [4.95, 8.46, 5.76, 8.6], head: 2.28 }, { b: [3.33, 8.6, 3.48, 9.56], head: 2.28 },
-  { b: [3.48, 7.98, PLAN_B ? 4.5625 : 4.29, 8.6], head: 2.3 }, // soffit over the fridge niche
+  { b: [3.48, 7.98, PLAN_B ? 4.905 : 4.29, 8.6], head: 2.3 }, // soffit over the fridge niche
 ].map((o) => ({ ...o, b: box(o.b) }));
 export const ROOMS = [
   { name: 'Master bedroom', b: [.22, .22, 5.76, 3.5] }, { name: 'Living room', b: [5.98, 1.3, 8.83, 6.16] },
@@ -53,7 +53,7 @@ export const ROOMS = [
 ].map((r) => ({ ...r, b: box(r.b) }));
 
 const DOORS = [
-  { id: 'main', axis: 'z', c: [8.94, 6.16], w: 1.1, t: .22, hinge: 'min', swing: 1, leaf: true, locked: true },
+  { id: 'main', axis: 'z', c: [8.94, 6.16], w: 1.1, t: .22, hinge: 'min', swing: 1, leaf: true }, // opens: the lift lobby outside is built too
   { id: 'master', axis: 'z', c: PLAN_B ? [5.87, B_DOOR.t0] : [5.87, 5.54], w: PLAN_B ? B_DOOR.t1 - B_DOOR.t0 : 1.12, t: .22, hinge: PLAN_B ? 'min' : 'max', swing: 1, ang: 1.52, flush: true }, // Plan B: hinged on the desk side so the open door leaves the walk-in clear,
   { id: 'guest', axis: 'z', c: [3.405, 8.6], w: .96, t: .15, hinge: 'min', swing: -1, ang: 1.5 },
   { id: 'mbath', axis: 'x', c: [.72, 3.54], w: .9, t: .16, hinge: 'min', swing: -1, ang: 1.4 },
@@ -61,6 +61,8 @@ const DOORS = [
   { id: 'utility', axis: 'x', c: [4.95, 8.53], w: .81, t: .14, hinge: 'min', swing: 1, ang: 1.4 },
 ].map((d) => { const [x, z] = d.c, c = at(x, z), e = d.axis === 'z' ? Z(z + d.w, x) - c[1] : X(x + d.w) - c[0]; return { ...d, c, w: +e.toFixed(4) }; });
 
+// The lift lobby outside the main door (builder plan: 2.15 m wide, ending at the flat's two original doors). True metres.
+export const LOBBY = { x0: 8.463, x1: 12.9, z0: 4.44, z1: 6.8 };
 // wall above an arched opening: the lintel block minus a semicircular head (opening runs along x, width along z)
 const archFill = ([x0, z0, x1, z1], head) => {
   const r = (z1 - z0) / 2, spr = head - r, s = new THREE.Shape(); s.moveTo(z0, spr); s.lineTo(z0, H); s.lineTo(z1, H); s.lineTo(z1, spr); s.absarc((z0 + z1) / 2, spr, r, 0, Math.PI, false);
@@ -137,6 +139,14 @@ export function buildArchitecture(scene) {
   const fg = metricUV(new THREE.PlaneGeometry(W, len).rotateX(-Math.PI / 2).translate(W / 2, 0, mid));
   const floor = new THREE.Mesh(fg, M.floor); floor.receiveShadow = true;
 
+  { // lift lobby: floor, side walls, far wall, ceiling with two lights, the electrical duct shutter and the stair door
+    const { x0, x1, z0, z1 } = LOBBY, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, t = .2;
+    k.box(x1 - x0 + t, .2, z1 - z0 + 2 * t, M.cap, cx + t / 2, -.215, cz).box(x1 - x0, .006, z1 - z0, M.lobbyFloor, cx, 0, cz);
+    for (const b of [[x0, z0 - t, x1 + t, z0], [x0, z1, x1 + t, z1 + t], [x1, z0, x1 + t, z1]]) { block(b, 0, H, M.lobbyWall); capOn(b); col(b); }
+    ceil.box(x1 - x0, .16, z1 - z0, M.ceiling, cx, H, cz); for (const x of [9.3, 11.4]) ceil.cyl(.17, .17, .03, M.porcelain, x, H - .03, cz, { seg: 32 }).cyl(.15, .15, .004, M.led, x, H - .034, cz, { seg: 32 });
+    k.box(.7, 2.1, .03, M.liftSteel, 11.3, 0, z0 + .015).box(.03, .2, .01, M.black, 11.55, 1.05, z0 + .035); // E.D./T.D. duct shutter
+    k.box(.03, 2.15, 1.0, M.liftSteel, x1 - .015, 0, cz).box(.012, .03, .25, M.black, x1 - .035, 1.05, cz + .3); // fire door to the stairs
+  }
   // doors
   const doors = DOORS.map((d) => {
     const g = new THREE.Group(), f = new Kit(), z = d.axis === 'z', head = OPENINGS.find((o) => z ? o.b[1] === d.c[1] && o.b[0] < d.c[0] && o.b[2] > d.c[0] : o.b[0] === d.c[0] && o.b[1] < d.c[1] && o.b[3] > d.c[1]).head;

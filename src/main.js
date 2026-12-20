@@ -8,7 +8,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { N8AOPass } from 'n8ao';
 import * as T from './textures.js';
 import { M, H } from './kit.js';
-import { buildArchitecture, ROOMS } from './architecture.js';
+import { buildArchitecture, ROOMS, LOBBY } from './architecture.js';
 import { buildFurniture, rebuild, swim, sway, makeItem, catalogDef } from './furniture.js';
 import { STYLES, MOODS, DEFAULT_DECOR } from './presets.js';
 import { buildViews } from './views.js';
@@ -90,6 +90,7 @@ function renderMirror() {
 stage('building rooms'); const arch = buildArchitecture(scene);
 const slabMesh = arch.shell.children.find((m) => m.userData.mat === 'cap');
 const items = buildFurniture(scene), byId = Object.fromEntries(items.map((i) => [i.id, i]));
+for (const it of items) if (it.type === 'safetyDoor') arch.doors.push({ id: it.id, get pivot() { return it.leaf; }, base: 0, swing: -1, ang: 1.5, open: 0, cx: it.home.x, cz: it.home.z });
 for (const it of items) if (it.type === 'caneDoor') arch.doors.push({ id: it.id, slide: (t) => it.slide?.(t), open: 0, cx: it.home.x, cz: it.home.z - .3 }); // furniture doors open as you walk up, like the real ones
 
 const views = buildViews(scene), outdoors = views.group;
@@ -107,6 +108,7 @@ const points = [['tank', 8.1, 1.3, 5.68, '#7cc8f0', .7, 2.4], ['ring', 8.4, 1.62
   .map(([id, tx, y, tz, c, i, d]) => { const [x, z] = at(tx, tz), l = new THREE.PointLight(c, i, d, 1.7); l.position.set(x, y, z); l.userData = { id, i, always: tx === .92 || tx === 5.3 }; scene.add(l); return l; });
 for (const [x, y, z, i, d] of [[.8, 1.75, 3.97, .8, 2.2], [.8, 1.75, 7.2, .8, 2.2], [7.15, 1.75, .2, 1.1, 3], [7.75, 1.3, 10.9, 1.5, 2.6], [4.2, 2.05, 1.15, 1.8, 3], [5.95, 1.6, 1.75, .6, 2]]) { const l = new THREE.PointLight('#ffb668', i, d, 1.7); l.position.set(x, y, z); l.userData = { id: '', i }; scene.add(l); points.push(l); }
 
+{ const l = new THREE.PointLight('#ffdcae', 1.6, 6, 1.7); l.position.set(10.2, 2.35, (LOBBY.z0 + LOBBY.z1) / 2); l.userData = { id: '', i: 1.6, always: true }; scene.add(l); points.push(l); } // lift lobby
 // Only the lamps nearest the camera are live while walking: a constant count, so shaders never recompile mid-stride.
 let nearSig = ''; const LIVE = 4, LIVE_SPOTS = 2;
 function cullPoints() {
@@ -228,7 +230,7 @@ function addPiece(key, at) {
 let mode = 'walk', yaw = 0, pitch = 0; const pos = new THREE.Vector3(6.3, EYE, 6.3);
 const orbit = new OrbitControls(camera, view); orbit.enabled = false; orbit.enableDamping = true; orbit.maxPolarAngle = 1.5; orbit.minDistance = 3; orbit.maxDistance = 34;
 export const PRESETS = [
-  ['entrance', 'Entrance', [7.4, 6.5], [6.5, 1.2, 1.2]], ['living', 'Living', ...(PLAN_B ? [[6.25, 5.9], [7.25, 1.05, 1.4]] : [[6.35, 6.2], [7.3, 1.15, 2.5]])], ['dining', 'Dining', [5.85, 6.75], [8, 1.2, 8.6]], ['kitchen', 'Kitchen', [4.24, 8.2], [4.45, 1.25, 11]],
+  ['lobby', 'Front door', [11.4, 5.62], [8.5, 1.45, 5.62]], ['entrance', 'Entrance', [7.4, 6.5], [6.5, 1.2, 1.2]], ['living', 'Living', ...(PLAN_B ? [[6.25, 5.9], [7.25, 1.05, 1.4]] : [[6.35, 6.2], [7.3, 1.15, 2.5]])], ['dining', 'Dining', [5.85, 6.75], [8, 1.2, 8.6]], ['kitchen', 'Kitchen', [4.24, 8.2], [4.45, 1.25, 11]],
   ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.5, 10.7], [.8, 1.05, 8.3]], ['mbath', 'Master bath', [1.12, 4.55], [.2, 1.35, 3.85]], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [3.62, 3.12], [4.55, 1.15, .4]], ...(PLAN_B ? [['passage', 'Walk-in closet', [4.25, 3.75], [5.1, 1.35, 4.75]], ['powder', 'Powder room', [4.95, 7.25], [4.35, 1.0, 5.6]]] : [['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]]]), ['sea', 'Sea balcony', ...(PLAN_B ? [[5.95, .85], [7.75, .55, -.05]] : [[5.98, .62], [7.8, 1.12, .12]])], ['city', 'City balcony', ...(PLAN_B ? [[5.95, 10.35], [7.75, .55, 11.25]] : [[5.9, 10.6], [8.1, 1.15, 10.95]])],
 ];
 let preset = 'living';
@@ -274,7 +276,7 @@ function collide() {
     for (const c of arch.colliders) hit = pushBox(pos, c.x0, c.z0, c.x1, c.z1) || hit; // walls last: they always win
     if (!hit) break;
   }
-  pos.x = Math.max(.3, Math.min(8.15, pos.x)); pos.z = Math.max(L0 + .2, Math.min(L1 - .2, pos.z));
+  pos.x = Math.max(.3, Math.min(pos.z > LOBBY.z0 + .15 && pos.z < LOBBY.z1 - .15 ? LOBBY.x1 - .3 : 8.15, pos.x)); // the lobby lets you step out of the front door pos.z = Math.max(L0 + .2, Math.min(L1 - .2, pos.z));
 }
 const keys = new Set(), stick = { x: 0, y: 0 }; const vel = new THREE.Vector2();
 function walk(dt) {
