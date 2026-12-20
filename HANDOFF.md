@@ -21,11 +21,11 @@ The "Floor plan" button (top bar) draws a dimensioned 2D plan from the live mode
   - Powder room behind it: 5'0" x 4'3" (stacked washer-dryer + basin, WC). The partition sits at Plan A's position.
 - Plan B: fridge niche widened (partition beside the fridge removed), fridge 0.31 m further from the guest door.
 - Floor plan tab in both plans, with Download PNG.
+- Bedroom nook (both plans), from the owner's image: daybed raised to 0.72 m on a walnut base with open book cubbies, one wide step up on the window side, lower back cushions so the window sill stays clear, reading light raised. The nook window is unchanged.
 
 ## Open work
-1. **Bedroom nook (both plans), owner's reference image:** raise the window daybed (about 0.6 to 0.7 m seat height) on a walnut base with open cubby shelves facing the room, add ONE wide step in front, keep the desk running on from the daybed in an L, the arched niche with shelves beside it, a floating shelf with LED strip over the desk, the slatted AC cover above, a bamboo roman blind and sheer curtain at the window, and the arched floor mirror. The nook window's position and size must NOT change. Items: `seat` (nookDaybed), `desk`, `nookSh`, `nookArch`, `blindM`, `curtM2`, `acCover` in `src/furniture.js`; Plan B moves some of them in the `if (PLAN_B)` block.
-2. **Kitchen (waiting for the owner to choose Plan A, Plan B or both):** more flat counter around the hob. Moving the tall oven/microwave unit to the other end only mirrors the layout. Proposal: oven under the hob, microwave in an upper cabinet, tall unit removed, so the whole 7'1" run is counter. Item `hob` (type `hob`, builder `P.hob`).
-3. Vastu points the owner checks: the master bath now sits nearer the centre and north of the flat (Plan B); the stove makes the cook face south.
+1. **Kitchen (waiting for the owner to choose Plan A, Plan B or both):** more flat counter around the hob. Moving the tall oven/microwave unit to the other end only mirrors the layout. Proposal: oven under the hob, microwave in an upper cabinet, tall unit removed, so the whole 7'1" run is counter. Item `hob` (type `hob`, builder `P.hob`).
+2. Vastu points the owner checks: the master bath now sits nearer the centre and north of the flat (Plan B); the stove makes the cook face south.
 
 ## Checks before each push
 Build with no errors, open both pages, console clean, look at each room you changed (room buttons), check an iPhone-sized viewport.

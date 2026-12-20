@@ -1100,13 +1100,19 @@ P.acCabinet = (k) => { // slatted walnut screen round an outdoor AC unit, topped
 };
 /* ---------- master reading nook (from the owner's reference image): fluted walnut daybed under the window, arched niche library, floating desk ---------- */
 const flutes = (k, x0, x1, y, h, z, mat, step = .045) => { for (let x = x0 + step / 2; x < x1 - .005; x += step) k.box(step * .55, h, .012, mat, x, y, z, { r: .004 }); };
-P.nookDaybed = (k) => { // 1.8 m daybed: walnut side ledge at the left end, deep cushion, back cushions against the wall and the niche panel
-  const L = 1.7, D = .8, b = -D / 2, f = D / 2, led = .34, top = .42;
-  k.box(L - .08, .08, D - .1, M.gap, 0, 0, -.02).box(L, top - .08, D, M.wood, 0, .08, 0, { r: .01 }); flutes(k, -L / 2, L / 2, .1, top - .12, f + .004, M.wood);
+P.nookDaybed = (k) => { // raised window daybed: walnut base with open book cubbies facing the room, one wide step up on the window side, side ledge, deep cushion
+  const L = 1.7, D = .8, b = -D / 2, f = D / 2, led = .34, top = .72, cd = .32, t = .02;
+  k.box(L - .08, .08, D - .1, M.gap, 0, 0, -.02).box(L, top - .08, D - cd, M.wood, 0, .08, b + (D - cd) / 2, { r: .01 }); // plinth, solid back part
+  k.box(L, t, cd, M.wood, 0, .08, f - cd / 2).box(L, t, cd, M.wood, 0, top - t, f - cd / 2, { swap: true }).box(L, t, cd, M.wood, 0, .08 + (top - .08) / 2 - t / 2, f - cd / 2, { swap: true });
+  const n = 4, cw = L / n; for (let i = 0; i <= n; i++) k.box(t, top - .08, cd, M.wood, -L / 2 + t / 2 + i * (L - t) / n, .08, f - cd / 2);
+  const bk = [M.books, M.booksDark, M.linen, M.terracotta, M.olive]; // books and a basket in the cubbies
+  for (let i = 0; i < n; i++) for (const [r, y] of [[0, .1], [1, .1 + (top - .08) / 2]]) { const cx = -L / 2 + cw * (i + .5); if ((i + r) % 3 === 2) { k.box(cw - .1, .2, cd - .08, M.rattan || M.wood, cx, y, f - cd / 2 + .01, { r: .02 }); continue; }
+    let x = cx - cw / 2 + .05; for (let j = 0; j < 5 + ((i + r) % 3); j++) { const w = .025 + rnd() * .02, h = .18 + rnd() * .08; k.box(w, h, .2, bk[(i * 3 + j + r) % bk.length], x + w / 2, y, f - .15); x += w + .003; } }
+  k.box(.92, .3, .38, M.wood, -L / 2 + .46, 0, f + .19, { r: .008 }).box(.94, .03, .4, M.wood, -L / 2 + .46, .3, f + .19, { r: .008, swap: true }); // the step up
   k.box(led, .04, D + .01, M.wood, -L / 2 + led / 2, top, 0, { r: .012, swap: true }); // ledge top
   const mx = -L / 2 + led + (L - led) / 2, mw = L - led - .02;
   k.box(mw, .14, D - .04, M.seat, mx, top, .01, { r: .05 });
-  for (let i = 0; i < 2; i++) k.box(mw / 2 - .02, .44, .17, M.seat, mx - mw / 4 + i * mw / 2, top + .13, b + .25, { r: .08, rx: -.1 });
+  for (let i = 0; i < 2; i++) k.box(mw / 2 - .02, .34, .17, M.seat, mx - mw / 4 + i * mw / 2, top + .13, b + .25, { r: .08, rx: -.1 }); // lower backs keep the window sill clear
   const pl = (x, z, w, h, mat, rz, ry = 0) => k.add(pillow(w, h, .16), mat, x, top + .14 + h / 2, z, { rx: -.32, rz, ry });
   pl(-.38, b + .44, .46, .46, M.fur, .1, .3); pl(-.13, b + .47, .42, .3, M.nookSage, -.12, .15); pl(.2, b + .4, .44, .44, M.nookSage, .04); pl(.45, b + .47, .44, .3, M.nookPeach, -.04, -.08);
   k.add(drapeOver(.4, .45, .14, .3, .012), M.nookThrow, .22, top + .145, .1, { keepUV: true });
@@ -1444,7 +1450,7 @@ const LIST = [
   ['nsM2', 'Nightstand (door)', 'nightstand', 0.445, 2.94, R, .48, .42, { slots: ['wood'], v: { v: 1, float: 1 } }],
   ['nookArch', 'Arched plaster frame', 'nookArch', 4.38, 1.06, 0, 1.86, .3, { fixed: 1, nocol: 1, slots: ['archPlaster'] }],
   ['nookSh', 'Arched niche library', 'archNiche', 4.9, 0.28, 0, .74, .16, { fixed: 1, nocol: 1, slots: ['wood', 'tableWood', 'archPlaster'] }],
-  ['nookLamp', 'Brass reading light', 'swingSconce', 4.56, 0.36, 0, .2, .2, { fixed: 1, nocol: 1, y: 1.35 }],
+  ['nookLamp', 'Brass reading light', 'swingSconce', 4.56, 0.36, 0, .2, .2, { fixed: 1, nocol: 1, y: 1.62 }],
   ['blindM', 'Bamboo roman blind', 'romanBlind', 4.07, 0.24, 0, .9, .06, { fixed: 1, nocol: 1, y: 2.32, slots: ['rattan'], v: { w: .88 } }],
   ['acCover', 'Slatted AC cover', 'acSlat', 5.15, 1.85, L, 1.1, .3, { fixed: 1, nocol: 1, y: 2.3, slots: ['wood'] }],
   ['acM', 'Split AC (master)', 'splitAC', 5.295, 1.85, L, .9, .2, { fixed: 1, nocol: 1, y: 2.36 }],
