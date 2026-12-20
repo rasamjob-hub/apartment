@@ -220,7 +220,7 @@ let mode = 'walk', yaw = 0, pitch = 0; const pos = new THREE.Vector3(6.3, EYE, 6
 const orbit = new OrbitControls(camera, view); orbit.enabled = false; orbit.enableDamping = true; orbit.maxPolarAngle = 1.5; orbit.minDistance = 3; orbit.maxDistance = 34;
 export const PRESETS = [
   ['entrance', 'Entrance', [7.4, 6.5], [6.5, 1.2, 1.2]], ['living', 'Living', [6.35, 6.2], [7.3, 1.15, 2.5]], ['dining', 'Dining', [5.85, 6.75], [8, 1.2, 8.6]], ['kitchen', 'Kitchen', [4.24, 8.2], [4.45, 1.25, 11]],
-  ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.5, 10.7], [.8, 1.05, 8.3]], ['mbath', 'Master bath', [1.12, 4.55], [.2, 1.35, 3.85]], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [2.75, 2.55], [4.85, 1.22, 1.45]], ['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]], ['sea', 'Sea balcony', [5.98, .62], [7.8, 1.12, .12]], ['city', 'City balcony', [5.9, 10.6], [8.1, 1.15, 10.95]],
+  ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.5, 10.7], [.8, 1.05, 8.3]], ['mbath', 'Master bath', [1.12, 4.55], [.2, 1.35, 3.85]], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [2.6, 2.6], [4.7, 1.0, .6]], ['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]], ['sea', 'Sea balcony', [5.98, .62], [7.8, 1.12, .12]], ['city', 'City balcony', [5.9, 10.6], [8.1, 1.15, 10.95]],
 ];
 let preset = 'living';
 function applyView() {

@@ -973,6 +973,57 @@ P.acCabinet = (k) => { // slatted walnut screen round an outdoor AC unit, topped
   k.box(w, .03, d, M.wood, 0, h, 0, { swap: true }).box(.02, .05, d - .06, M.wood, -w / 2 + .1, h + .03, 0);
   vase(k, 'round', -.2, h + .03, 0, 1.15, M.clay); sprig(k, -.2, h + .25, 0, .75, 8, M.leaf, .7); vase(k, 'bowl', .24, h + .03, .02, .9, M.bisque);
 };
+/* ---------- master reading nook (from the owner's reference image): fluted walnut daybed under the window, arched niche library, floating desk ---------- */
+const flutes = (k, x0, x1, y, h, z, mat, step = .045) => { for (let x = x0 + step / 2; x < x1 - .005; x += step) k.box(step * .55, h, .012, mat, x, y, z, { r: .004 }); };
+P.nookDaybed = (k) => { // 1.8 m daybed: walnut side ledge at the left end, deep cushion, back cushions against the wall and the niche panel
+  const L = 1.8, D = .8, b = -D / 2, f = D / 2, led = .34, top = .42;
+  k.box(L - .08, .08, D - .1, M.gap, 0, 0, -.02).box(L, top - .08, D, M.wood, 0, .08, 0, { r: .01 }); flutes(k, -L / 2, L / 2, .1, top - .12, f + .004, M.wood);
+  k.box(led, .04, D + .01, M.wood, -L / 2 + led / 2, top, 0, { r: .012, swap: true }); // ledge top
+  const mx = -L / 2 + led + (L - led) / 2, mw = L - led - .02;
+  k.box(mw, .14, D - .04, M.seat, mx, top, .01, { r: .05 });
+  for (let i = 0; i < 2; i++) k.box(mw / 2 - .02, .44, .17, M.seat, mx - mw / 4 + i * mw / 2, top + .13, b + .25, { r: .08, rx: -.1 });
+  const pl = (x, z, w, h, mat, rz, ry = 0) => k.add(pillow(w, h, .16), mat, x, top + .14 + h / 2, z, { rx: -.32, rz, ry });
+  pl(-.32, b + .42, .46, .46, M.fur, .08, .25); pl(-.08, b + .45, .42, .32, M.olive, -.06, .1); pl(.25, b + .42, .44, .44, M.olive, .05); pl(.52, b + .46, .42, .32, M.accentPillow, -.05, -.1);
+  k.add(drapeOver(.42, .45, .14, .28, .012), M.throw, .45, top + .145, .12, { keepUV: true });
+  const lx = -L / 2 + led / 2; // on the ledge: a cup and an open book
+  k.cyl(.07, .07, .008, M.ceramic, lx, top + .04, -.2, { seg: 24 }).lathe([[0, 0], [.04, 0], [.046, .06], [.044, .065], [0, .065]], M.ceramic, lx, top + .048, -.2);
+  k.box(.15, .012, .21, M.books, lx - .07, top + .046, .1, { rz: .06 }).box(.15, .012, .21, M.books, lx + .07, top + .046, .1, { rz: -.06 });
+};
+P.archNiche = (k) => { // built-out plaster arch with lit oak shelves and a fluted walnut panel below (built in front of the wall, nothing cut into it)
+  const w = .74, h = 2.5, d = .16, r = .3, y0 = .55, y1 = 2.36, s = new THREE.Shape(), hole = new THREE.Path();
+  s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath();
+  hole.moveTo(-r, y0); hole.lineTo(r, y0); hole.lineTo(r, y1 - r); hole.absarc(0, y1 - r, r, 0, PI, false); hole.closePath(); s.holes.push(hole);
+  k.add(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 36 }), M.archPlaster, 0, 0, 0);
+  k.box(2 * r, y1 - y0, .01, M.archPlaster, 0, y0, .006);
+  k.box(2 * r, .62, .03, M.wood, 0, y0, .13); flutes(k, -r, r, y0 + .01, .6, .15, M.wood, .04); // fluted panel
+  [1.17, 1.52, 1.87].forEach((y, i) => {
+    k.box(2 * r, .028, d - .01, M.tableWood, 0, y, d / 2, { swap: true }).box(2 * r - .04, .006, .01, M.led, 0, y - .006, d - .02).plane(2 * r, .34, M.glowDown, 0, y - .17, .012);
+    if (i === 0) { books(k, -.27, y + .028, .08, 6); vase(k, 'round', .18, y + .028, .08, .8, M.ceramic); }
+    if (i === 1) { books(k, -.2, y + .028, .08, 3, true, .17); vase(k, 'bowl', .15, y + .028, .08, .7, M.clay); sprig(k, .15, y + .07, .08, .3, 7, M.leaf, .7); }
+    if (i === 2) { vase(k, 'tall', -.15, y + .028, .08, .8, M.clay); vase(k, 'round', .05, y + .028, .08, .55, M.ceramic); }
+  });
+};
+P.swingSconce = (k) => { // brass swing-arm reading light
+  k.cyl(.035, .035, .015, M.brass, 0, 0, .008, { rx: PI / 2 }).cyl(.007, .007, .16, M.brass, 0, 0, .09, { rx: PI / 2 }).cyl(.007, .007, .2, M.brass, -.1, .0, .17, { rz: PI / 2 });
+  k.lathe([[.012, .05], [.03, .035], [.06, -.03], [.062, -.035], [0, -.035]], M.brass, -.2, -.05, .17).ball(.022, M.bulb, -.2, -.07, .17).plane(.5, .5, M.glowDisc, -.2, -.25, -.002);
+};
+P.romanBlind = (k, v) => { // woven bamboo blind, half raised
+  const w = v.w || .9, drop = .48; k.box(w + .04, .05, .05, M.wood, 0, -.05, 0);
+  for (let i = 0; i < 4; i++) k.box(w, .11, .03, M.rattan, 0, -.05 - (i + 1) * .11, .01 + (i % 2) * .012, { r: .01 });
+  for (let y = -.06; y > -.05 - drop; y -= .012) k.box(w - .01, .002, .002, M.twig, 0, y, .032);
+};
+P.studyDesk = (k) => { // floating oak desk with lit shelves and a ceramic table lamp
+  const w = 1.35, d = .5, b = -d / 2;
+  k.box(w, .04, d, M.tableWood, 0, .74, 0, { r: .02, swap: true }).box(w - .04, .006, .012, M.led, 0, .735, d / 2 - .03);
+  for (const y of [1.5, 1.88]) k.box(w, .03, .24, M.tableWood, 0, y, b + .12, { swap: true }).box(w - .06, .006, .012, M.led, 0, y - .006, b + .2).plane(w, .5, M.glowDown, 0, y - .25, b + .002);
+  vase(k, 'round', -.45, .78, b + .14, .9, M.ceramic); k.cyl(.008, .008, .26, M.brass, -.45, .8, b + .14, { seg: 10 }).cyl(.11, .14, .17, M.linenShade, -.45, .98, b + .14, { open: true }).ball(.03, M.bulb, -.45, 1.0, b + .14);
+  k.cyl(.035, .035, .1, M.ceramic, .5, .78, b + .1).box(.22, .012, .16, M.books, .1, .78, .02, { ry: .1 });
+  books(k, .15, 1.53, b + .12, 9); vase(k, 'round', -.25, 1.53, b + .12, .8); books(k, -.5, 1.91, b + .12, 7); vase(k, 'slim', .3, 1.91, b + .12, 1, M.clay);
+};
+P.acSlat = (k) => { // walnut slatted box over the split AC; open underneath and slatted in front so the air still flows
+  const w = 1.1, h = .4, d = .3; k.box(w, .02, d, M.wood, 0, h - .02, -d / 2 + d / 2).box(.02, h, d, M.wood, -w / 2 + .01, 0, 0).box(.02, h, d, M.wood, w / 2 - .01, 0, 0);
+  for (let i = 0; i < 8; i++) k.box(w - .04, .026, .02, M.wood, 0, .02 + i * .046, d / 2 - .01);
+};
 P.splitAC = (k) => { // wall-mounted split-system indoor unit, set high so air sweeps across the room
   k.box(.9, .29, .2, M.porcelain, 0, 0, .1, { r: .035 }).box(.82, .02, .06, M.black, 0, .028, .19).box(.78, .035, .04, M.porcelain, 0, .01, .2, { r: .012 }).box(.025, .008, .004, M.led, .34, .2, .2005).box(.88, .004, .004, M.gap, 0, .225, .192);
 };
@@ -1193,19 +1244,21 @@ const LIST = [
   ['bedM', 'Master bed', 'bedMaster', 1.41, 1.71, R, 1.95, 2.25, { slots: ['bedding', 'bedBase', 'throw', 'cushion'] }],
   ['nsM1', 'Nightstand (window)', 'nightstand', 0.445, 0.48, R, .48, .42, { slots: ['wood'], v: { float: 1 } }],
   ['nsM2', 'Nightstand (door)', 'nightstand', 0.445, 2.94, R, .48, .42, { slots: ['wood'], v: { v: 1, float: 1 } }],
-  ['nookSh', 'Nook book shelves', 'nookShelves', 5.295, 1.72, L, 2.38, .28, { fixed: 1, nocol: 1, slots: ['cabinet', 'tableWood', 'linen'] }],
-  ['acM', 'Split AC (master)', 'splitAC', 5.295, 2.02, L, .9, .2, { fixed: 1, nocol: 1, y: 2.38 }],
+  ['nookSh', 'Arched niche library', 'archNiche', 4.9, 0.28, 0, .74, .16, { fixed: 1, nocol: 1, slots: ['wood', 'tableWood', 'archPlaster'] }],
+  ['nookLamp', 'Brass reading light', 'swingSconce', 4.56, 0.36, 0, .2, .2, { fixed: 1, nocol: 1, y: 1.35 }],
+  ['blindM', 'Bamboo roman blind', 'romanBlind', 4.07, 0.24, 0, .9, .06, { fixed: 1, nocol: 1, y: 2.32, slots: ['rattan'], v: { w: .88 } }],
+  ['acCover', 'Slatted AC cover', 'acSlat', 5.15, 1.85, L, 1.1, .3, { fixed: 1, nocol: 1, y: 2.3, slots: ['wood'] }],
+  ['acM', 'Split AC (master)', 'splitAC', 5.295, 1.85, L, .9, .2, { fixed: 1, nocol: 1, y: 2.36 }],
   ['acG', 'Split AC (guest)', 'splitAC', 3.02, 10.2, L, .9, .2, { fixed: 1, nocol: 1, y: 2.3 }],
   ['acL', 'Split AC (living)', 'splitAC', 5.52, 3.36, R, .9, .2, { fixed: 1, nocol: 1, y: 2.25 }],
   ['acD', 'Split AC (dining)', 'splitAC', 5.52, 7.15, R, .9, .2, { fixed: 1, nocol: 1, y: 2.4 }],
-  ['desk', 'Study table', 'desk', 4.18, 0.5, 0, 1.4, .54, { fixed: 1, slots: ['tableWood', 'cabinet'] }],
-  ['deskChair', 'Study chair', 'chair', 4.16, 1.02, 180, .52, .52, { slots: ['chair', 'tableWood'], round: 1 }],
+  ['desk', 'Study desk', 'studyDesk', 5.05, 1.85, L, 1.35, .5, { fixed: 1, slots: ['tableWood'] }],
+  ['deskChair', 'Study chair', 'chair', 4.56, 1.85, R, .52, .52, { slots: ['chair', 'tableWood'], round: 1 }],
   ['mirror', 'Full-length mirror', 'mirror', 3.07, 0.225, 0, .82, .05, { fixed: 1 }],
   ['ward', 'Master wardrobe', 'wardrobe', 2.97, 3.557, 180, 3.08, .6, { sx: .915, fixed: 1, slots: ['wood'] }],
   ['curtM1', 'Master curtains', 'curtains', 1.55, 0.31, 0, 2.5, .1, { fixed: 1, nocol: 1, curtain: 1, v: { w: 2.3 } }],
   ['curtM2', 'Swept linen curtain', 'swept', 4.07, .25, 0, 1.15, .1, { fixed: 1, nocol: 1, curtain: 1, slots: ['sheerLinen'], v: { w: 1.14 } }],
-  ['seat', 'Window daybed', 'windowSeat', 4.91, 2.02, L, 1.34, .72, { fixed: 1, slots: ['seat', 'olive', 'cabinet', 'tableWood', 'cushion2'], v: { w: 1.34, d: .72 } }],
-  ['rattan', 'Rattan pendant', 'rattanLamp', 4.08, 2.02, 0, .42, .42, { nocol: 1 }],
+  ['seat', 'Window daybed', 'nookDaybed', 4.4, 0.6, 0, 1.8, .8, { fixed: 1, slots: ['seat', 'olive', 'wood', 'throw', 'accentPillow'] }],
   ['cane', 'Cane headboard panel', 'caneWall', 0.23, 9.42, R, 3.2, .05, { sx: .92, fixed: 1, nocol: 1, slots: ['wood', 'cane'] }],
   ['rugG', 'Guest rug', 'juteRug', 1.62, 9.4, 0, 2.1, 2.4, { flat: 1, slots: ['jute'], v: { w: 2.1, d: 2.4 } }],
   ['bedG', 'Sofa cum bed', 'sofaBed', 0.69, 9.46, R, 2.0, .95, { fixed: 1, slots: ['bedding', 'bedBase', 'throw', 'accentPillow', 'cushion2', 'wood'], v: { state: 'sofa' } }],
