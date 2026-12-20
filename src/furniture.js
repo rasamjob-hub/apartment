@@ -460,6 +460,47 @@ P.luggageCloset = (k, v = {}) => { // floor-to-ceiling closet for big suitcases 
   k.box(w - .1, .008, .012, M.led, 0, .058, d / 2 - .015);
   for (const s of [-1, 1]) k.box(.008, 2.5, .008, M.led, s * (w / 2 - .004), .12, d / 2 + .001);
 };
+const CLOTH = () => [M.linen, M.seat, M.olive, M.throw, M.nookSage, M.nookPeach, M.bedding, M.sage, M.terracotta, M.booksDark];
+function hangRail(k, x0, x1, Y, len, n) { // brass rail with clothes on wooden hangers
+  const L = x1 - x0, pal = CLOTH(); k.cyl(.011, .011, L, M.brass, (x0 + x1) / 2, Y - L / 2, 0, { rz: PI / 2, seg: 12 });
+  for (let i = 0; i < n; i++) {
+    const px = x0 + (i + .5) * L / n + rr(-.01, .01), h = len * rr(.82, 1.04), t = rr(.03, .05);
+    k.box(.006, .03, .004, M.brass, px, Y - .03, 0).box(.008, .012, .38, M.wood, px, Y - .05, 0).box(t, h, rr(.36, .42), pal[Math.floor(rnd() * pal.length)], px, Y - .05 - h, 0, { r: .012 });
+  }
+}
+function folded(k, x, y, z, n) { const pal = CLOTH(); for (let i = 0; i < n; i++) k.box(.3, .045, .26, pal[Math.floor(rnd() * pal.length)], x + rr(-.008, .008), y + i * .047, z, { r: .012 }); }
+P.walkIn = (k, v = {}) => { // open walk-in wardrobe: walnut frame, brass rails with clothes, drawers, suitcase loft
+  const w = v.w || 1.26, d = .6, top = 2.22, c = w / 2, z0 = -d / 2;
+  k.box(w, H - .02, .018, M.wood, 0, 0, z0 + .009, { swap: true }).box(w, .06, d - .06, M.black, 0, 0, -.02);
+  for (const x of [-w / 2 + .0125, 0, w / 2 - .0125]) k.box(.025, top, d - .02, M.wood, x, 0, -.01, { swap: true });
+  k.box(w, .03, d - .02, M.wood, 0, top - .03, -.01, { swap: true }).box(w, H - .02 - top, d - .03, M.gap, 0, top, -.015);
+  fronts(k, -w / 2, top, [c, c], [H - .02 - top], d / 2 - .01, M.cabinet);
+  for (const x of [-.08, .08]) k.box(.012, .012, .2, M.brass, x, top + .05, d / 2 + .006);
+  k.box(w - .06, .006, .012, M.led, 0, top - .036, d / 2 - .06).plane(w - .06, .6, M.glowDown, 0, top - .33, z0 + .022);
+  hangRail(k, -w / 2 + .03, -.02, 2.02, .78, 9); hangRail(k, -w / 2 + .03, -.02, 1.08, .7, 8); // double hanging for shirts and trousers
+  k.box(c - .04, .86, d - .04, M.gap, c / 2, .06, -.01); fronts(k, .015, .06, [c - .03], [.29, .29, .28], d / 2 - .02, M.cabinet);
+  for (const y of [.21, .5, .79]) k.box(.22, .012, .012, M.brass, c / 2, y, d / 2 + .004);
+  k.box(c - .03, .03, d - .03, M.wood, c / 2, .92, -.01, { swap: true }); folded(k, c / 2 - .02, .95, 0, 3);
+  hangRail(k, .03, c - .03, 2.02, .9, 7); // long hanging over the drawers
+};
+P.closetChest = (k, v = {}) => { // end of the walk-in: drawers, lit shelves of folded clothes, loft
+  const w = v.w || .69, d = v.d || .45, top = 2.22;
+  k.box(w, H - .02, .018, M.wood, 0, 0, -d / 2 + .009, { swap: true }).box(w, .9, d - .03, M.gap, 0, 0, -.015);
+  fronts(k, -w / 2, .06, [w], [.28, .28, .28], d / 2 - .01, M.cabinet); for (const y of [.2, .48, .76]) k.box(.22, .012, .012, M.brass, 0, y, d / 2 + .006);
+  k.box(w, .06, d - .06, M.black, 0, 0, -.02);
+  for (const s of [-1, 1]) k.box(.025, top - .9, d - .02, M.wood, s * (w / 2 - .0125), .9, -.01, { swap: true });
+  for (const y of [.9, 1.42, 1.9]) k.box(w, .03, d - .02, M.wood, 0, y, -.01, { swap: true });
+  folded(k, -.14, .93, -.02, 4); folded(k, .17, .93, -.02, 3); folded(k, -.14, 1.45, -.02, 3); vase(k, 'round', .16, 1.45, 0, .9, M.clay); books(k, -.25, 1.93, -.04, 5); figurine(k, .15, 1.93, 0, 1.2);
+  for (const y of [1.4, 1.88]) k.box(w - .06, .006, .012, M.led, 0, y, d / 2 - .05);
+  k.box(w, .03, d - .02, M.wood, 0, top - .03, -.01, { swap: true }).box(w, H - .02 - top, d - .03, M.gap, 0, top, -.015);
+  fronts(k, -w / 2, top, [w], [H - .02 - top], d / 2 - .01, M.cabinet);
+};
+P.slimMirror = (k) => { k.box(.48, 1.72, .025, M.wood, 0, .3, 0).plane(.44, 1.68, M.mirror, 0, 1.16, .014); };
+P.hookRail = (k) => { // oak peg rail with a tote and a scarf
+  k.box(.62, .07, .02, M.wood, 0, 1.62, .01); for (const x of [-.22, -.075, .075, .22]) k.cyl(.012, .012, .06, M.wood, x, 1.625, .05, { rx: PI / 2, seg: 10 });
+  k.box(.3, .34, .08, M.jute || M.throw, -.15, 1.12, .07, { r: .02 }).tube([[-.24, 1.46, .07], [-.22, 1.66, .08], [-.075, 1.66, .08], [-.06, 1.46, .07]], .006, M.wood, { seg: 16, rs: 6 });
+  k.box(.06, .7, .02, M.nookPeach, .2, .94, .05, { r: .01 }).box(.06, .55, .02, M.nookPeach, .245, 1.08, .045, { r: .01 });
+};
 P.picLight = (k) => { k.box(.3, .022, .05, M.brass, 0, 0, .045).box(.012, .012, .045, M.brass, 0, .005, .02).box(.26, .006, .012, M.led, 0, -.004, .066).plane(.55, .7, M.glowDown, 0, -.36, .008); };
 P.display = (k) => { // storage & decor wall
   const w = 2.3, d = .36, y0 = .72;
@@ -1407,7 +1448,11 @@ if (PLAN_B) {
   set('desk', 5.05, 1.62, L, 1.2, .5, { v: { w: 1.2 } });
   set('fridge', 3.635, 7.715, 0, .92, .64, { sx: 1, type: 'fridgeWide' }); LIST.find((e) => e[0] === 'fridge')[2] = 'fridgeWide';
   set('laundry', 4.655, 5.585, 0); LIST.find((e) => e[0] === 'laundry')[1] = 'Stacked washer-dryer + basin';
-  set('display', 4.27, 4.27, R, 1.73, .5, { v: { cols: 3 } });
+  ['display', 'gal1', 'gal2', 'gal3', 'gl1', 'gl2', 'gl3'].forEach(drop); // the dead-end corridor behind the sofa becomes a walk-in closet
+  LIST.push(['walkIn', 'Walk-in wardrobe', 'walkIn', 5.0, 4.52, L, 1.26, .6, { fixed: 1, nocol: 1, flip: 1, slots: ['wood', 'cabinet'], v: { w: 1.26 } }],
+    ['chestWI', 'Closet drawers + shelves', 'closetChest', 4.355, 4.99, 180, .69, .3, { fixed: 1, nocol: 1, slots: ['wood', 'cabinet'], v: { w: .69, d: .3 } }],
+    ['mirrorWI', 'Dressing mirror', 'slimMirror', 5.285, 3.56, L, .48, .03, { fixed: 1, nocol: 1, slots: ['wood'] }],
+    ['hooksWI', 'Peg rail', 'hookRail', 4.02, 4.35, R, .62, .1, { fixed: 1, nocol: 1 }]);
   LIST.push(['wcP', 'Powder room WC', 'wc', 4.285, 6.6, R, .38, .54, { fixed: 1, v: { plate: 'brass' } }]);
   set('acM', 5.295, 1.62, L); set('acCover', 5.15, 1.62, L); set('deskChair', 4.62, 1.6, R);
   LIST.push(['mediaB', 'Fluted TV wall', 'mediaWall', 8.263, 4.45, L, 2.4, .05, { fixed: 1, nocol: 1, slots: ['wood'], v: { w: 2.4 } }],

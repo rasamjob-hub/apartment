@@ -47,14 +47,14 @@ export const ROOMS = [
   { name: 'Master bedroom', b: [.22, .22, 5.76, 3.5] }, { name: 'Living room', b: [5.98, 1.3, 8.83, 6.16] },
   { name: 'Entrance', b: [5.98, 6.16, 8.83, 7.5] }, { name: 'Dining', b: [5.98, 7.5, 8.83, 11.1] },
   { name: 'Master bath', b: [.22, 3.5, 1.7, 6.03] }, { name: 'Guest bath', b: [.22, 6.03, 1.7, 8.5] },
-  ...(PLAN_B ? [{ name: 'Dressing', b: [4.47, 3.5, 5.87, 5.6] }, { name: 'Powder room', b: [4.47, 5.6, 5.87, 8.53] }] : [{ name: 'Passage', b: [4.47, 3.5, 5.87, 6.73] }, { name: 'Utility', b: [4.47, 6.73, 5.87, 8.53] }]),
+  ...(PLAN_B ? [{ name: 'Walk-in closet', b: [4.47, 3.5, 5.87, 5.6] }, { name: 'Powder room', b: [4.47, 5.6, 5.87, 8.53] }] : [{ name: 'Passage', b: [4.47, 3.5, 5.87, 6.73] }, { name: 'Utility', b: [4.47, 6.73, 5.87, 8.53] }]),
   { name: 'Guest bedroom', b: [.22, 8.5, 3.4, 12] }, { name: 'Kitchen', b: [3.4, 7.98, 5.87, 12] },
   { name: 'West balcony', b: [5.98, -.1, 8.83, 1.3] }, { name: 'East balcony', b: [5.98, 11.1, 8.83, 12.4] },
 ].map((r) => ({ ...r, b: box(r.b) }));
 
 const DOORS = [
   { id: 'main', axis: 'z', c: [8.94, 6.16], w: 1.1, t: .22, hinge: 'min', swing: 1, leaf: true, locked: true },
-  { id: 'master', axis: 'z', c: PLAN_B ? [5.87, B_DOOR.t0] : [5.87, 5.54], w: PLAN_B ? B_DOOR.t1 - B_DOOR.t0 : 1.12, t: .22, hinge: 'max', swing: 1, ang: 1.52, flush: true },
+  { id: 'master', axis: 'z', c: PLAN_B ? [5.87, B_DOOR.t0] : [5.87, 5.54], w: PLAN_B ? B_DOOR.t1 - B_DOOR.t0 : 1.12, t: .22, hinge: PLAN_B ? 'min' : 'max', swing: 1, ang: 1.52, flush: true }, // Plan B: hinged on the desk side so the open door leaves the walk-in clear,
   { id: 'guest', axis: 'z', c: [3.405, 8.6], w: .96, t: .15, hinge: 'min', swing: -1, ang: 1.5 },
   { id: 'mbath', axis: 'x', c: [.72, 3.54], w: .9, t: .16, hinge: 'min', swing: -1, ang: 1.4 },
   { id: 'gbath', axis: 'x', c: [.76, 8.51], w: .86, t: .18, hinge: 'min', swing: 1, ang: 1.4 },
@@ -154,7 +154,7 @@ export function buildArchitecture(scene) {
       l.box(lw, lh, .04, M.door, lw / 2, .01, 0).box(lw, .1, .046, M.black, lw / 2, .95, 0).box(.006, .93, .043, M.black, lw - .14, .01, 0);
       for (const s of [-1, 1]) l.cyl(.026, .026, .02, M.black, lw - .07, .99, s * .03, { rx: Math.PI / 2, seg: 16 }).box(.14, .02, .016, M.black, lw - .12, .99, s * .065).cyl(.02, .02, .012, M.black, lw - .07, .89, s * .026, { rx: Math.PI / 2, seg: 16 });
     }
-    const pivot = l.done(), off = d.flush ? d.w - .006 : d.hinge === 'min' ? .065 : d.w - .065;
+    const pivot = l.done(), off = d.flush ? (d.hinge === 'min' ? .006 : d.w - .006) : d.hinge === 'min' ? .065 : d.w - .065;
     pivot.position.set(d.flush ? X(5.98) + .037 : d.c[0] + (z ? 0 : off), 0, d.c[1] + (z ? off : 0));
     const base = z ? (d.hinge === 'min' ? -Math.PI / 2 : Math.PI / 2) : (d.hinge === 'min' ? 0 : Math.PI);
     pivot.rotation.y = base; g.add(pivot); scene.add(g);
