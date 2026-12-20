@@ -105,7 +105,7 @@ export function createUI(app) {
 
   /* rooms + moods */
   const rooms = $('#rooms'), vbar = $('#views'), vb = (v) => el('button', { 'data-v': v[0], onclick: () => app.go(v[0]) }, v[1]);
-  rooms.append(...app.PRESETS.map(vb)); vbar.append(...[['orbit', 'Dollhouse'], ['plan', 'Plan']].map(vb));
+  rooms.append(...app.PRESETS.map(vb)); vbar.append(...[['orbit', 'Dollhouse'], ['plan', 'Plan']].map(vb)); vbar.append(el('button', { onclick: () => app.floorPlan() }, 'Floor plan'));
   const moods = $('#moods'); moods.append(...Object.entries(MOODS).map(([k, m]) => el('button', { 'data-v': k, onclick: () => app.set({ mood: k }) }, m.name)));
   $('#hint').textContent = 'Drag to look  ·  W A S D to walk  ·  Click furniture to edit it';
 

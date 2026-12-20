@@ -59,5 +59,6 @@ body.clean>:not(#view):not(script):not(#cross){visibility:hidden!important}
 @media(max-width:900px){:root{--pw:min(320px,88vw)}#map{bottom:74px;transform:scale(.72);transform-origin:left bottom}#rooms{left:8px;right:8px;transform:none;max-width:none;width:auto;bottom:12px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto}#hint{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){#top{max-width:calc(100% - 140px)}#top .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}#top .seg button{padding:6px 9px}}
-#shoeBtn{position:fixed;top:16px;left:calc((100% - var(--shift,0px))/2);transform:translateX(-50%);background:#2b2420e0;color:#fff;border:0;border-radius:10px;padding:9px 15px;font:inherit;font-size:13px;cursor:pointer}#shoeBtn[hidden]{display:none}
-@media(max-width:900px){#shoeBtn{top:64px}}
+#shoeBtn{position:fixed;bottom:150px;left:calc((100% - var(--shift,0px))/2);transform:translateX(-50%);background:#2b2420e0;color:#fff;border:0;border-radius:10px;padding:9px 15px;font:inherit;font-size:13px;cursor:pointer}#shoeBtn[hidden]{display:none}
+#fp{position:fixed;inset:0;z-index:60;background:#fbf8f3;overflow:auto;-webkit-overflow-scrolling:touch}#fp[hidden]{display:none}#fp .fpsvg svg{display:block;width:100%;max-width:1500px;height:auto;margin:0 auto}
+#fp .fpbar{position:sticky;top:0;display:flex;gap:8px;justify-content:flex-end;padding:12px 16px;z-index:1}#fp .fpbar button{background:#2b2420;color:#fff;border:0;border-radius:10px;padding:9px 15px;font:inherit;font-size:13px;cursor:pointer}

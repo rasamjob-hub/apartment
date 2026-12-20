@@ -14,7 +14,7 @@ export const WALLS = [
   // spine between the bedrooms/kitchen and the living/dining hall
   ...(PLAN_B ? [[5.76, -.08, 5.98, B_DOOR.t0], [5.76, B_DOOR.t1, 5.98, 8.58]] : [[5.76, -.08, 5.98, 5.54], [5.76, 6.66, 5.98, 8.58]]), [5.76, 9.56, 5.98, 12.4],
   // outer north (plan right), gap = main entrance
-  [8.83, -.08, 9.05, 6.16], [8.83, 7.26, 9.05, 12.4],
+  [8.83, -.08, 9.05, 4.88], [8.83, 5.94, 9.05, 6.16], [8.83, 7.26, 9.05, 12.4], // 4.88-5.94: flat 01's own front door opening, now the shoe cabinet behind the dummy door
   // balcony door returns
   [5.98, 1.2, 6.3, 1.38], [8.55, 1.2, 8.83, 1.38], [5.98, 11.02, 6.3, 11.2], [8.55, 11.02, 8.83, 11.2],
   // east wall, guest + kitchen
@@ -27,7 +27,7 @@ export const WALLS = [
   ...(PLAN_B ? [[4.29, 4.28, 4.47, 7.98], [4.47, 7.92, 4.95, 7.98], [4.905, 7.98, 4.95, 8.6]] : [[4.29, 4.28, 4.47, 8.6]]), // Plan B: the fridge niche runs on to the powder room door, so the fridge sits clear of the guest bedroom door
   // corridor end, utility, guest/kitchen partition
   // Plan B: the passage is no longer the way into the master, so the washer/dryer room takes its far end and becomes a powder room
-  PLAN_B ? [4.47, 5.54, 5.76, 5.68] : [4.47, 6.66, 5.76, 6.8], ...(PLAN_B ? [] : [[4.47, 8.46, 4.95, 8.6]]), [3.33, 9.56, 3.48, 11.96],
+  [4.47, 6.66, 5.76, 6.8], ...(PLAN_B ? [[4.47, 3.46, 4.98, 3.62], [5.73, 3.46, 5.76, 3.62]] : []), // Plan B: the master bath takes the old passage, with its door on the wardrobe line ...(PLAN_B ? [] : [[4.47, 8.46, 4.95, 8.6]]), [3.33, 9.56, 3.48, 11.96],
 ].map(box);
 // Openings: lintel above `head`, sill wall below `sill`
 const OPENINGS = [
@@ -38,16 +38,16 @@ const OPENINGS = [
   { b: [6.3, 1.2, 8.55, 1.38], sill: 0, head: 2.6, slide: true },
   { b: [6.3, 11.02, 8.55, 11.2], sill: 0, head: 2.6, slide: true },
   { b: PLAN_B ? [5.76, B_DOOR.t0, 5.98, B_DOOR.t1] : [5.76, 5.54, 5.98, 6.66], head: 2.28, arch: true }, { b: [5.76, 8.58, 5.98, 9.56], head: 2.28, arch: true },
-  { b: [8.83, 6.16, 9.05, 7.26], head: 2.3 },
+  { b: [8.83, 6.16, 9.05, 7.26], head: 2.3 }, { b: [8.83, 4.88, 9.05, 5.94], head: 2.2, sill: .002 }, // the old doorway, filled by the shoe cabinet (the sill keeps it solid to walk into)
   { b: [.72, 3.46, 1.62, 3.62], head: 2.28 }, { b: [.76, 8.42, 1.62, 8.6], head: 2.28 },
   { b: [4.95, 8.46, 5.76, 8.6], head: 2.28 }, { b: [3.33, 8.6, 3.48, 9.56], head: 2.28 },
-  { b: [3.48, 7.98, PLAN_B ? 4.905 : 4.29, 8.6], head: 2.3 }, // soffit over the fridge niche
+  { b: [3.48, 7.98, PLAN_B ? 4.905 : 4.29, 8.6], head: 2.3 }, ...(PLAN_B ? [{ b: [4.98, 3.46, 5.73, 3.62], head: 2.28 }] : []), // soffit over the fridge niche
 ].map((o) => ({ ...o, b: box(o.b) }));
 export const ROOMS = [
   { name: 'Master bedroom', b: [.22, .22, 5.76, 3.5] }, { name: 'Living room', b: [5.98, 1.3, 8.83, 6.16] },
   { name: 'Entrance', b: [5.98, 6.16, 8.83, 7.5] }, { name: 'Dining', b: [5.98, 7.5, 8.83, 11.1] },
-  { name: 'Master bath', b: [.22, 3.5, 1.7, 6.03] }, { name: 'Guest bath', b: [.22, 6.03, 1.7, 8.5] },
-  ...(PLAN_B ? [{ name: 'Walk-in closet', b: [4.47, 3.5, 5.87, 5.6] }, { name: 'Powder room', b: [4.47, 5.6, 5.87, 8.53] }] : [{ name: 'Passage', b: [4.47, 3.5, 5.87, 6.73] }, { name: 'Utility', b: [4.47, 6.73, 5.87, 8.53] }]),
+  { name: PLAN_B ? 'Walk-in closet' : 'Master bath', b: [.22, 3.5, 1.7, 6.03] }, { name: 'Guest bath', b: [.22, 6.03, 1.7, 8.5] },
+  ...(PLAN_B ? [{ name: 'Master bath', b: [4.47, 3.5, 5.87, 6.73] }, { name: 'Powder room', b: [4.47, 6.73, 5.87, 8.53] }] : [{ name: 'Passage', b: [4.47, 3.5, 5.87, 6.73] }, { name: 'Utility', b: [4.47, 6.73, 5.87, 8.53] }]),
   { name: 'Guest bedroom', b: [.22, 8.5, 3.4, 12] }, { name: 'Kitchen', b: [3.4, 7.98, 5.87, 12] },
   { name: 'West balcony', b: [5.98, -.1, 8.83, 1.3] }, { name: 'East balcony', b: [5.98, 11.1, 8.83, 12.4] },
 ].map((r) => ({ ...r, b: box(r.b) }));
@@ -56,9 +56,10 @@ const DOORS = [
   { id: 'main', axis: 'z', c: [8.94, 6.16], w: 1.1, t: .22, hinge: 'min', swing: 1, leaf: true }, // opens: the lift lobby outside is built too
   { id: 'master', axis: 'z', c: PLAN_B ? [5.87, B_DOOR.t0] : [5.87, 5.54], w: PLAN_B ? B_DOOR.t1 - B_DOOR.t0 : 1.12, t: .22, hinge: PLAN_B ? 'min' : 'max', swing: 1, ang: 1.52, flush: true }, // Plan B: hinged on the desk side so the open door leaves the walk-in clear,
   { id: 'guest', axis: 'z', c: [3.405, 8.6], w: .96, t: .15, hinge: 'min', swing: -1, ang: 1.5 },
-  { id: 'mbath', axis: 'x', c: [.72, 3.54], w: .9, t: .16, hinge: 'min', swing: -1, ang: 1.4 },
+  { id: 'mbath', axis: 'x', c: [.72, 3.54], w: .9, t: .16, hinge: PLAN_B ? 'max' : 'min', swing: PLAN_B ? 1 : -1, ang: 1.4 }, // Plan B: this is the walk-in's door; it folds back against the shaft wall
+  ...(PLAN_B ? [{ id: 'mbath2', axis: 'x', c: [4.98, 3.54], w: .75, t: .16, hinge: 'max', swing: 1, ang: 1.4 }] : []), // Plan B: the master bath's door
   { id: 'gbath', axis: 'x', c: [.76, 8.51], w: .86, t: .18, hinge: 'min', swing: 1, ang: 1.4 },
-  { id: 'utility', axis: 'x', c: [4.95, 8.53], w: .81, t: .14, hinge: 'min', swing: 1, ang: 1.4 },
+  { id: 'utility', axis: 'x', c: [4.95, 8.53], w: .81, t: .14, hinge: PLAN_B ? 'max' : 'min', swing: PLAN_B ? -1 : 1, ang: 1.4 },
 ].map((d) => { const [x, z] = d.c, c = at(x, z), e = d.axis === 'z' ? Z(z + d.w, x) - c[1] : X(x + d.w) - c[0]; return { ...d, c, w: +e.toFixed(4) }; });
 
 // The lift lobby outside the main door (builder plan: 2.15 m wide, ending at the flat's two original doors). True metres.
@@ -109,7 +110,8 @@ export function buildArchitecture(scene) {
   const skin = (x0, z0, x1, z1, m = M.bathTile) => k.box(Math.max(.012, x1 - x0), H - .005, Math.max(.012, z1 - z0), m, (x0 + x1) / 2, 0, (z0 + z1) / 2);
   const b0 = X(.22), b1 = X(1.62), zb = [3.62, 5.94, 6.12, 8.42].map((z) => Z(z));
   // master bath: ribbed limestone on three walls
-  skin(b0, zb[0], b0 + .012, zb[1]); skin(b1 - .012, zb[0], b1, zb[1]); skin(b0, zb[1] - .012, b1, zb[1]);
+  const mb = PLAN_B ? [X(4.47), Z(3.62), X(5.76), Z(6.66)] : [b0, zb[0], b1, zb[1]]; // Plan B: the master bath moved to the old passage
+  skin(mb[0], mb[1], mb[0] + .012, mb[3]); skin(mb[2] - .012, mb[1], mb[2], mb[3]); skin(mb[0], mb[3] - .012, mb[2], mb[3]);
   // guest bath: the same calm stone as the master
   skin(b0, zb[2], b0 + .012, zb[3], M.bathTile2); skin(b1 - .012, zb[2], b1, zb[3], M.bathTile2); skin(b0, zb[2], b1, zb[2] + .012, M.bathTile2);
 
@@ -127,14 +129,14 @@ export function buildArchitecture(scene) {
     const [x, z] = at(tx, tz), y = tx === 3.885 ? 2.3 : H;
     ceil.cyl(.055, .055, .012, M.black, x, y - .01, z, { seg: 20 }).cyl(.042, .042, .014, M.spot, x, y - .013, z, { seg: 20 });
   }
-  { const px = X(5.76), pz0 = Z(3.5), pz1 = Z(PLAN_B ? 5.54 : 6.73), n = pz1 - pz0 - .1, c = (pz0 + pz1) / 2; // wash the passage's far wall so the narrower corridor feels bright
+  { const px = X(5.76), pz0 = Z(PLAN_B ? 3.62 : 3.5), pz1 = Z(PLAN_B ? 6.66 : 6.73), n = pz1 - pz0 - .1, c = (pz0 + pz1) / 2; // wash the passage's far wall so the narrower corridor feels bright
     ceil.box(.014, .014, n, M.led, px - .03, H - .045, c).plane(n, .6, M.glowDown, px - .0135, H - .045 - .3, c, { ry: -Math.PI / 2 }); }
   // curtain coves
   for (const [x, z, w] of [[1.55, .22, 2.6], [4.07, .22, 1.1], [1.61, 10.955, 2.6], [hx, Z(1.38, 7) + .02, 2.7], [hx, Z(11.02, 7) - .02, 2.7]]) ceil.box(w, .012, .012, M.led, x, H - .02, z);
 
   // ground slab, shaft and balcony floors
   const len = L1 - L0, mid = (L0 + L1) / 2, pad = ([a, b, c, d], m) => k.box(c - a, .006, d - b, m, (a + c) / 2, 0, (b + d) / 2);
-  k.box(W, .2, len, M.cap, W / 2, -.215, mid); pad(box([1.77, 4.28, 4.29, 7.82]), M.gap); pad([b0, zb[0], b1, zb[1]], M.bathTile); pad([b0, zb[2], b1, zb[3]], M.bathTile2);
+  k.box(W, .2, len, M.cap, W / 2, -.215, mid); pad(box([1.77, 4.28, 4.29, 7.82]), M.gap); pad(mb, M.bathTile); pad([b0, zb[2], b1, zb[3]], M.bathTile2);
   for (const b of [box([5.98, -.02, 8.83, 1.2]), box([5.98, 11.2, 8.83, 12.34])]) for (let i = 0, n = 10, h = (b[3] - b[1]) / n; i < n; i++) k.box(b[2] - b[0], .012, h - .006, M.deck, (b[0] + b[2]) / 2, 0, b[1] + h * (i + .5), { swap: true });
   const fg = metricUV(new THREE.PlaneGeometry(W, len).rotateX(-Math.PI / 2).translate(W / 2, 0, mid));
   const floor = new THREE.Mesh(fg, M.floor); floor.receiveShadow = true;

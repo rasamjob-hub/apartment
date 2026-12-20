@@ -12,6 +12,7 @@ import { buildArchitecture, ROOMS, LOBBY } from './architecture.js';
 import { buildFurniture, rebuild, swim, sway, makeItem, catalogDef } from './furniture.js';
 import { STYLES, MOODS, DEFAULT_DECOR } from './presets.js';
 import { buildViews } from './views.js';
+import { floorPlanSVG } from './floorplan.js';
 import { createUI } from './ui.js';
 import { at, L0, L1 } from './layout.js';
 import { PHONE, LITE, CRASHED, stage } from './device.js';
@@ -91,7 +92,7 @@ stage('building rooms'); const arch = buildArchitecture(scene);
 const slabMesh = arch.shell.children.find((m) => m.userData.mat === 'cap');
 const items = buildFurniture(scene), byId = Object.fromEntries(items.map((i) => [i.id, i]));
 for (const it of items) if (it.type === 'safetyDoor') arch.doors.push({ id: it.id, get pivot() { return it.leaf; }, base: 0, swing: -1, ang: 1.5, open: 0, cx: it.home.x, cz: it.home.z });
-for (const it of items) if (it.type === 'lobbyShoe') arch.doors.push({ id: it.id, slide: (t) => it.slide?.(t), open: 0, cx: it.home.x, cz: it.home.z + .9 }); // the lobby shoe cabinet opens as you walk up
+for (const it of items) if (it.type === 'doorPortal') arch.doors.push({ id: 'shoeCab', slide: (t) => it.slide?.(t), open: 0, cx: it.home.x + .85, cz: it.home.z - .75 }); // the dummy door is the shoe cabinet: it opens as you walk up
 for (const it of items) if (it.type === 'caneDoor') arch.doors.push({ id: it.id, slide: (t) => it.slide?.(t), open: 0, cx: it.home.x, cz: it.home.z - .3 }); // furniture doors open as you walk up, like the real ones
 
 const views = buildViews(scene), outdoors = views.group;
@@ -136,10 +137,10 @@ function applyMood() {
 /* ---------- what can be seen from where ----------
    Rooms behind a closed door are skipped entirely; kitchen, living and dining are one open zone. */
 function zoneOf(x, z) {
-  if (x > 5.41) return 'hall'; if (x < 1.49 && z > 3.3 && z < 5.59) return 'mbath'; if (x < 1.49 && z >= 5.59 && z < 7.86) return 'gbath';
-  if (x > 3.95 && z > (PLAN_B ? 5.2 : 6.23) && z < 7.87) return 'utility'; if (x < 3.1 && z > 7.3) return 'guest'; return z > 7.3 ? 'hall' : 'master';
+  if (x > 5.41) return 'hall'; if (PLAN_B && x > 3.95 && z > 3.3 && z < 6.23) return 'mbath'; if (x < 1.49 && z > 3.3 && z < 5.59) return PLAN_B ? 'wic' : 'mbath'; if (x < 1.49 && z >= 5.59 && z < 7.86) return 'gbath';
+  if (x > 3.95 && z > 6.23 && z < 7.87) return 'utility'; if (x < 3.1 && z > 7.3) return 'guest'; return z > 7.3 ? 'hall' : 'master';
 }
-const LINKS = { master: ['hall', 'master'], guest: ['hall', 'guest'], utility: ['hall', 'utility'], mbath: ['master', 'mbath'], gbath: ['guest', 'gbath'] }; let zoneSig = '', seen = new Set();
+const LINKS = { master: ['hall', 'master'], guest: ['hall', 'guest'], utility: ['hall', 'utility'], mbath: ['master', PLAN_B ? 'wic' : 'mbath'], mbath2: ['master', 'mbath'], gbath: ['guest', 'gbath'] }; let zoneSig = '', seen = new Set();
 function cullRooms() {
   seen = new Set([zoneOf(pos.x, pos.z)]); const all = mode !== 'walk';
   for (let n = 0; n < 3; n++) for (const d of arch.doors) { const l = LINKS[d.id]; if (l && d.open > 0) { if (seen.has(l[0])) seen.add(l[1]); else if (seen.has(l[1])) seen.add(l[0]); } }
@@ -232,7 +233,7 @@ let mode = 'walk', yaw = 0, pitch = 0; const pos = new THREE.Vector3(6.3, EYE, 6
 const orbit = new OrbitControls(camera, view); orbit.enabled = false; orbit.enableDamping = true; orbit.maxPolarAngle = 1.5; orbit.minDistance = 3; orbit.maxDistance = 34;
 export const PRESETS = [
   ['lobby', 'Front door', [11.4, 5.62], [8.5, 1.45, 5.62]], ['entrance', 'Entrance', [7.4, 6.5], [6.5, 1.2, 1.2]], ['living', 'Living', ...(PLAN_B ? [[6.25, 5.9], [7.25, 1.05, 1.4]] : [[6.35, 6.2], [7.3, 1.15, 2.5]])], ['dining', 'Dining', [5.85, 6.75], [8, 1.2, 8.6]], ['kitchen', 'Kitchen', [4.24, 8.2], [4.45, 1.25, 11]],
-  ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.5, 10.7], [.8, 1.05, 8.3]], ['mbath', 'Master bath', [1.12, 4.55], [.2, 1.35, 3.85]], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [3.62, 3.12], [4.55, 1.15, .4]], ...(PLAN_B ? [['passage', 'Walk-in closet', [4.25, 3.75], [5.1, 1.35, 4.75]], ['powder', 'Powder room', [4.95, 7.25], [4.35, 1.0, 5.6]]] : [['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]]]), ['sea', 'Sea balcony', ...(PLAN_B ? [[5.95, .85], [7.75, .55, -.05]] : [[5.98, .62], [7.8, 1.12, .12]])], ['city', 'City balcony', ...(PLAN_B ? [[5.95, 10.35], [7.75, .55, 11.25]] : [[5.9, 10.6], [8.1, 1.15, 10.95]])],
+  ['master', 'Master', [4.4, 2.98], [1.1, 1.0, 1.2]], ['cinema', 'Movie night', [.95, 1.74], [3.07, 1.65, 1.74]], ['guest', 'Guest', [2.5, 10.7], [.8, 1.05, 8.3]], ['mbath', 'Master bath', ...(PLAN_B ? [[4.95, 5.3], [4.1, 1.3, 3.9]] : [[1.12, 4.55], [.2, 1.35, 3.85]])], ['gbath', 'Guest bath', [1.12, 7.45], [.2, 1.3, 6.95]], ['nook', 'Window seat', [3.62, 3.12], [4.55, 1.15, .4]], ...(PLAN_B ? [['passage', 'Walk-in closet', [1.15, 3.55], [.45, 1.3, 4.9]], ['powder', 'Powder room', [4.95, 7.55], [4.3, 1.0, 6.6]]] : [['passage', 'Passage', [5, 5.75], [4.4, 1.35, 3.3]]]), ['sea', 'Sea balcony', ...(PLAN_B ? [[5.95, .85], [7.75, .55, -.05]] : [[5.98, .62], [7.8, 1.12, .12]])], ['city', 'City balcony', ...(PLAN_B ? [[5.95, 10.35], [7.75, .55, 11.25]] : [[5.9, 10.6], [8.1, 1.15, 10.95]])],
 ];
 let preset = 'living';
 function applyView() {
@@ -292,13 +293,13 @@ function walk(dt) {
 }
 // the lobby shoe cabinet opens by itself as you walk up; a button beside it holds it open or shut
 const shoeBtn = Object.assign(document.createElement('button'), { id: 'shoeBtn', hidden: true }); document.body.append(shoeBtn);
-let shoeHold = null; shoeBtn.onclick = () => { const d = arch.doors.find((e) => e.id === 'shoeLobby'); shoeHold = d && d.open > .5 ? 0 : 1; dirty(); };
+let shoeHold = null; shoeBtn.onclick = () => { const d = arch.doors.find((e) => e.id === 'shoeCab'); shoeHold = d && d.open > .5 ? 0 : 1; dirty(); };
 function doors(dt) {
   for (const d of arch.doors) {
     const near = mode === 'walk' && Math.hypot(pos.x - d.cx, pos.z - d.cz) < 1.25;
     let want = !d.locked && near ? 1 : 0;
-    if (d.id === 'shoeLobby') {
-      const close = mode === 'walk' && Math.hypot(pos.x - d.cx, pos.z - d.cz) < 3.2; if (!close) shoeHold = null; else if (shoeHold !== null) want = shoeHold;
+    if (d.id === 'shoeCab') {
+      const close = mode === 'walk' && pos.x > LOBBY.x0 && Math.hypot(pos.x - d.cx, pos.z - d.cz) < 3.2; if (!close) shoeHold = null; else if (shoeHold !== null) want = shoeHold;
       shoeBtn.hidden = !close; const label = (want ? 'Close' : 'Open') + ' shoe cabinet'; if (shoeBtn.textContent !== label) shoeBtn.textContent = label;
     } if (Math.abs(want - d.open) < .002) continue;
     d.open += (want - d.open) * (1 - Math.exp(-dt * 5)); if (Math.abs(want - d.open) < .004) d.open = want; if (d.slide) d.slide(d.open); else d.pivot.rotation.y = d.base + d.swing * (d.ang || 0) * d.open; dirty();
@@ -333,7 +334,22 @@ function moveItem(it, x, z, r = it.group.rotation.y) {
   for (const [a, b] of [[x, z], [x, g.position.z], [g.position.x, z]]) if (was || !blocked(it, a, b, r)) { g.position.x = a; g.position.z = b; g.rotation.y = r; ok = true; break; }
   if (ok) { Object.assign(entry(it), { x: +g.position.x.toFixed(3), z: +g.position.z.toFixed(3), r: +r.toFixed(4) }); it.zone = zoneOf(g.position.x, g.position.z); zoneSig = ''; save(); dirty(); ui.mapDirty(); } return ok;
 }
+/* ---------- floor plan tab: a dimensioned 2D plan drawn from the model as it stands ---------- */
+const fpBox = Object.assign(document.createElement('div'), { id: 'fp', hidden: true }); document.body.append(fpBox);
+function floorPlan(show = true) {
+  if (!show) { fpBox.hidden = true; return; }
+  const svg = floorPlanSVG({ walls: arch.colliders, doors: arch.doors, items }), name = `floor-plan-${PLAN_B ? 'b' : 'a'}.png`;
+  const bar = document.createElement('div'); bar.className = 'fpbar';
+  const png = Object.assign(document.createElement('button'), { textContent: 'Download PNG', onclick: () => {
+    const img = new Image(), url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    img.onload = () => { const c = document.createElement('canvas'); c.width = img.width * 2; c.height = img.height * 2; const g = c.getContext('2d'); g.scale(2, 2); g.drawImage(img, 0, 0); URL.revokeObjectURL(url);
+      c.toBlob((b) => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(b), download: name }); document.body.append(a); a.click(); a.remove(); }, 'image/png'); };
+    img.src = url; } });
+  bar.append(png, Object.assign(document.createElement('button'), { textContent: 'Close', onclick: () => floorPlan(false) }));
+  const wrap = document.createElement('div'); wrap.className = 'fpsvg'; wrap.innerHTML = svg; fpBox.replaceChildren(bar, wrap); fpBox.hidden = false;
+}
 const api = {
+  floorPlan,
   S: () => S, items, byId, M, get sel() { return sel; }, get mode() { return mode; }, get preset() { return preset; }, pos, get yaw() { return yaw; }, PRESETS, ROOMS, go, jump, select, stick,
   set(patch) { Object.assign(S, patch); if ('quality' in patch) resize(); applySurfaces(); applyVariants(); applyMood(); for (const i of items) if (S.items[i.id]?.over) applyOverrides(i); if (sel) refreshOutline(); save(); ui.sync(); },
   style(k) { const { name, note, ...s } = STYLES[k]; for (const i of Object.values(S.items)) delete i.over; for (const i of items) applyOverrides(i); api.set({ style: k, ...s }); },
@@ -379,7 +395,7 @@ addEventListener('keydown', (e) => {
   if (/INPUT|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return; const c = e.code;
   if (/^(Key[WASD]|Arrow|Shift)/.test(c)) { keys.add(c); if (c.startsWith('Arrow')) e.preventDefault(); if (mode !== 'walk' && !c.startsWith('Shift')) { mode = 'walk'; preset = ''; applyView(); ui.sync(); } return; }
   if (e.repeat && c !== 'KeyQ' && c !== 'KeyE') return; const n = /^Digit([1-9])$/.exec(c);
-  if (n) go(PRESETS[n[1] - 1][0]); else if (c === 'KeyO') go('orbit'); else if (c === 'KeyM') go('plan'); else if (c === 'Escape') { document.body.classList.remove('clean'); select(null); } else if (c === 'KeyH') document.body.classList.toggle('clean');
+  if (n) go(PRESETS[n[1] - 1][0]); else if (c === 'KeyO') go('orbit'); else if (c === 'KeyM') go('plan'); else if (c === 'Escape') { floorPlan(false); document.body.classList.remove('clean'); select(null); } else if (c === 'KeyH') document.body.classList.toggle('clean');
   else if (c === 'KeyF' && mode === 'walk') { if (document.pointerLockElement) document.exitPointerLock(); else view.requestPointerLock()?.catch?.(() => ui.toast('Mouse lock is not available here. Drag to look instead.')); }
   else if (sel && !sel.fixed && (c === 'KeyQ' || c === 'KeyE')) api.rotate(sel.group.rotation.y + (c === 'KeyQ' ? 1 : -1) * Math.PI / 12); else if (sel && (c === 'Delete' || c === 'Backspace')) api.hide();
 });
@@ -428,4 +444,4 @@ setTimeout(() => stage('ok'), 12000); // survived start-up
 view.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stage('graphics lost'); ui.toast('The phone ran out of graphics memory. Reload the page to continue in light mode.'); });
 if (CRASHED) setTimeout(() => ui.toast('The last visit did not finish loading, so this one runs in light mode'), 1500); else if (LITE) setTimeout(() => ui.toast('Light mode is on. Add ?full to the address for full detail.'), 1500);
 requestAnimationFrame(() => requestAnimationFrame(() => { $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 800); }));
-window.__app = { api, items, byId, pos, PRESETS, go, select, perf, sim(dt) { walk(dt); doors(dt); }, frame, renderer, keys, look(y, p) { yaw = y; pitch = p; }, get S() { return S; }, blocked, arch };
+window.__app = { floorPlanSVG: () => floorPlanSVG({ walls: arch.colliders, doors: arch.doors, items }), api, items, byId, pos, PRESETS, go, select, perf, sim(dt) { walk(dt); doors(dt); }, frame, renderer, keys, look(y, p) { yaw = y; pitch = p; }, get S() { return S; }, blocked, arch };
