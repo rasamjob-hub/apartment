@@ -667,59 +667,49 @@ P.bookshelf = (k) => {
   [.94, 1.33, 1.72, 2.11, 2.48].forEach((y, i) => { k.box(w, .026, d, M.wood, 0, y, 0, { swap: true }).box(w - .08, .006, .012, M.led, 0, y - .006, -.1); });
   [.55, .966, 1.356, 1.746, 2.136].forEach((y, i) => { books(k, i % 2 ? -.55 : 0, y, 0, i % 2 ? 11 : 15); vase(k, ['round', 'tall', 'bowl', 'slim', 'round'][i], i % 2 ? .4 : -.4, y, 0, 1, i % 2 ? M.ceramic : M.clay); });
 };
-P.desk = (k) => { // sculptural curved pill-shaped sea-view writing desk: zero sharp corners, fluted drum cabinet + Roman arch leg
-  const w = 1.44, d = .56, ty = .74, th = .042;
-  // 1. Pill/stadium-shaped solid walnut tabletop (semicircular curved ends, smooth beveled feel)
+P.desk = (k) => { // breezy coastal curved writing desk in light oak (M.tableWood): slim tapered legs, zero heaviness, retiree-friendly rounded edges!
+  const w = 1.4, d = .54, ty = .74, th = .034;
   const pill = (W, D) => {
     const r = D / 2, hw = W / 2 - r, s = new THREE.Shape();
     s.absarc(-hw, 0, r, PI / 2, PI * 1.5, false); s.absarc(hw, 0, r, -PI / 2, PI / 2, false); s.closePath(); return s;
   };
-  const topG = new THREE.ExtrudeGeometry(pill(w, d), { depth: th, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 3, curveSegments: 28 }).rotateX(-PI / 2);
-  k.add(topG, M.wood, 0, ty - th, 0);
-  // curved thin brass inlay lip along the outer rim & sculpted back gallery rim (keeps pens/glasses safe by the window)
-  const rimG = new THREE.ExtrudeGeometry(pill(w - .08, d - .12), { depth: .048, bevelEnabled: false, curveSegments: 24 }).rotateX(-PI / 2);
-  k.add(rimG, M.wood, 0, ty - th - .048, 0);
-  k.box(.72, .022, .016, M.wood, 0, ty + .004, -d / 2 + .024, { r: .007, swap: true }); // slim rear stop lip
-  // center shallow pencil drawer with curved satin-brass half-moon pull
-  k.cyl(.03, .03, .01, M.brass, -.05, ty - th - .026, d / 2 - .055, { rx: PI / 2, seg: 18 });
+  // 1. Airy slim pill-shaped light-oak tabletop + neat under-top drawer apron in warm cream (M.cabinet)
+  const topG = new THREE.ExtrudeGeometry(pill(w, d), { depth: th, bevelEnabled: true, bevelThickness: .005, bevelSize: .005, bevelSegments: 3, curveSegments: 28 }).rotateX(-PI / 2);
+  k.add(topG, M.tableWood, 0, ty - th, 0);
+  const apronG = new THREE.ExtrudeGeometry(pill(w - .14, d - .14), { depth: .072, bevelEnabled: false, curveSegments: 22 }).rotateX(-PI / 2);
+  k.add(apronG, M.cabinet, 0, ty - th - .072, 0);
+  // twin subtle brass drawer knobs on the airy cream apron
+  for (const sx of [-.24, .24]) k.cyl(.018, .018, .012, M.brass, sx, ty - th - .036, d / 2 - .065, { rx: PI / 2, seg: 16 });
+  k.box(.66, .018, .014, M.tableWood, 0, ty + .003, -d / 2 + .022, { r: .006, swap: true }); // slim rear lip
 
-  // 2. Right side: curved fluted walnut cylindrical drum pedestal (no boxy corners!)
-  const px = .44, pr = .175, ph = .58;
-  k.cyl(pr, pr, ph, M.wood, px, .11, 0, { seg: 32 });
-  for (let i = 0; i < 20; i++) { const a = (i / 20) * PI * 2; k.cyl(.012, .012, ph - .02, M.wood, px + Math.cos(a) * pr, .12, Math.sin(a) * pr, { seg: 8 }); }
-  k.cyl(pr + .012, pr + .012, .024, M.brass, px, .086, 0, { seg: 32 }).cyl(pr - .02, pr - .02, .086, M.gap, px, 0, 0, { seg: 24 });
-  for (const dy of [.28, .52]) k.cyl(.026, .026, .014, M.brass, px, dy, pr + .008, { rx: PI / 2, seg: 18 }); // curved brass knobs
+  // 2. Light, graceful splayed tapered oak legs with satin-brass ferrules + delicate curved side arch stretchers (totally open underneath!)
+  for (const sx of [-1, 1]) {
+    const lx = sx * (w / 2 - .2);
+    for (const sz of [-1, 1]) {
+      const lz = sz * (d / 2 - .1);
+      k.cyl(.02, .013, ty - th - .1, M.tableWood, lx, .042, lz, { seg: 14, rx: -sz * .07, rz: sx * .06 });
+      k.cyl(.0135, .011, .042, M.brass, lx + sx * .018, 0, lz + sz * .018, { seg: 14, rx: -sz * .07, rz: sx * .06 });
+    }
+    // subtle curved oak side arch bar tying front & back legs together gracefully
+    k.tube([[lx, .24, -(d / 2 - .1)], [lx, .29, 0], [lx, .24, d / 2 - .1]], .011, M.tableWood, { seg: 12, rs: 8 });
+  }
 
-  // 3. Left side: sculpted Roman arch walnut portal leg with brass foot caps
-  const lx = -.52, aw = .42, ah = ty - th - .04;
-  const archLeg = new THREE.Shape();
-  archLeg.moveTo(-aw / 2, 0); archLeg.lineTo(aw / 2, 0); archLeg.lineTo(aw / 2, ah); archLeg.lineTo(-aw / 2, ah); archLeg.closePath();
-  const hPath = new THREE.Path(), hr = aw / 2 - .065;
-  hPath.moveTo(-hr, 0); hPath.lineTo(-hr, ah - .08 - hr); hPath.absarc(0, ah - .08 - hr, hr, PI, 0, true); hPath.lineTo(hr, 0); hPath.closePath();
-  archLeg.holes.push(hPath);
-  k.add(new THREE.ExtrudeGeometry(archLeg, { depth: .048, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 2, curveSegments: 24 }).rotateY(PI / 2), M.wood, lx - .024, .035, 0);
-  for (const sz of [-(aw / 2 - .032), aw / 2 - .032]) k.cyl(.026, .022, .038, M.brass, lx, 0, sz, { seg: 14 });
-
-  // 4. Warm retiree's sea-view writing & reading desktop vignette (all soft/rounded silhouettes)
-  const padG = new THREE.ExtrudeGeometry(pill(.66, .34), { depth: .005, bevelEnabled: false, curveSegments: 22 }).rotateX(-PI / 2);
-  k.add(padG, M.throw, -.05, ty + .006, .04);
-  // sleek laptop angled slightly with warm soft screen glow
-  k.box(.32, .011, .21, M.steel, -.07, ty + .011, .03, { r: .004, ry: .06 });
-  k.box(.32, .2, .009, M.steel, -.078, ty + .02, -.086, { rx: -.22, ry: .06, r: .003 });
-  k.box(.29, .175, .004, M.linenShade, -.078, ty + .034, -.078, { rx: -.22, ry: .06 });
-  // open linen journal + brass pen + ceramic chai cup on round walnut saucer + brass trinket dish
-  k.box(.19, .014, .14, M.cushion2, .25, ty + .011, .1, { ry: -.14, r: .004 }).box(.004, .016, .14, M.gap, .25, ty + .011, .1, { ry: -.14 });
-  k.cyl(.0035, .0035, .13, M.brass, .35, ty + .014 - .065, .09, { rx: PI / 2, rz: .3, seg: 8 });
-  k.cyl(.046, .042, .009, M.wood, .19, ty + .011, -.06, { seg: 20 }).cyl(.028, .024, .062, M.ceramic, .19, ty + .02, -.06, { seg: 16 });
-  k.cyl(.048, .04, .012, M.brass, .43, ty + .011, .08, { seg: 20 }); // round brass glasses dish
-  // sculpted satin-brass mushroom dome desk lamp casting a warm evening glow
-  const mx = -.46, mz = -.06;
-  k.cyl(.065, .072, .016, M.brass, mx, ty + .006, mz, { seg: 24 }).cyl(.014, .01, .28, M.brass, mx, ty + .022, mz, { seg: 16 });
-  k.lathe([[0, .105], [.058, .1], [.112, .062], [.128, 0], [.12, 0], [.104, .052], [.048, .088], [0, .092]], M.brass, mx, ty + .27, mz, { seg: 32 });
-  k.ball(.032, M.bulb, mx, ty + .285, mz, { seg: 16 }).plane(.52, .52, M.glowDisc, mx, ty + .012, mz, { rx: -PI / 2 });
-  // small round terracotta bud vase + gentle green sprig + stacked reading books
-  books(k, .42, ty + .006, -.09, 2, true, .2);
-  vase(k, 'round', .32, ty + .006, -.14, .58, M.terracotta); sprig(k, .32, ty + .11, -.14, .22, 4, M.leaf, .42);
+  // 3. Light, sunlit retiree sea-view writing vignette
+  const padG = new THREE.ExtrudeGeometry(pill(.64, .32), { depth: .005, bevelEnabled: false, curveSegments: 22 }).rotateX(-PI / 2);
+  k.add(padG, M.linen, -.05, ty + .005, .04);
+  k.box(.32, .011, .21, M.steel, -.07, ty + .01, .03, { r: .004, ry: .06 });
+  k.box(.32, .2, .009, M.steel, -.078, ty + .019, -.086, { rx: -.22, ry: .06, r: .003 });
+  k.box(.29, .175, .004, M.linenShade, -.078, ty + .033, -.078, { rx: -.22, ry: .06 });
+  k.box(.19, .014, .14, M.cushion2, .24, ty + .01, .1, { ry: -.14, r: .004 }).box(.004, .016, .14, M.gap, .24, ty + .01, .1, { ry: -.14 });
+  k.cyl(.0035, .0035, .13, M.brass, .34, ty + .013 - .065, .09, { rx: PI / 2, rz: .3, seg: 8 });
+  k.cyl(.044, .04, .008, M.tableWood, .19, ty + .01, -.06, { seg: 20 }).cyl(.027, .023, .06, M.ceramic, .19, ty + .018, -.06, { seg: 16 });
+  // sculpted brass mushroom desk lamp
+  const mx = -.44, mz = -.06;
+  k.cyl(.062, .068, .015, M.brass, mx, ty + .005, mz, { seg: 24 }).cyl(.013, .009, .27, M.brass, mx, ty + .02, mz, { seg: 16 });
+  k.lathe([[0, .1], [.056, .095], [.108, .058], [.122, 0], [.114, 0], [.1, .048], [.046, .084], [0, .088]], M.brass, mx, ty + .26, mz, { seg: 32 });
+  k.ball(.03, M.bulb, mx, ty + .275, mz, { seg: 16 }).plane(.5, .5, M.glowDisc, mx, ty + .012, mz, { rx: -PI / 2 });
+  books(k, .41, ty + .005, -.08, 2, true, .19);
+  vase(k, 'round', .31, ty + .005, -.13, .55, M.ceramic); sprig(k, .31, ty + .105, -.13, .22, 4, M.leafSoft, .42);
 };
 P.sideTable = (k) => { k.cyl(.27, .27, .03, M.stone, 0, .47, 0, { seg: 44 }).cyl(.035, .035, .46, M.black, 0, .01, 0).cyl(.16, .17, .02, M.black, 0, 0, 0, { seg: 36 }); vase(k, 'slim', .08, .5, 0, .9); k.cyl(.03, .025, .06, M.ceramic, -.1, .5, .05, { seg: 18 }); };
 P.juteRug = (k, v) => k.box(v.w || 2.3, .012, v.d || 2.5, M.jute, 0, .001, 0, { r: .005 });
@@ -846,157 +836,133 @@ P.dishes = (k) => {
 };
 
 /* master: window seat, swept curtain, rattan pendant */
-P.windowSeat = (k, v) => { // sculptural curved-arch reading loveseat / chaise nestled inside the north-wall library alcove (zero boxy edges!)
-  const w = v.w || 1.52, d = v.d || .8, zb = -d / 2;
-  // rounded-front stadium/D-curve helper (back flat at zb, front softly rounded corners!)
-  const dCurve = (W, D, cr) => {
-    const s = new THREE.Shape(), hw = W / 2, zf = D / 2, z0 = -D / 2;
-    s.moveTo(-hw, z0); s.lineTo(hw, z0); s.lineTo(hw, zf - cr); s.quadraticCurveTo(hw, zf, hw - cr, zf);
-    s.lineTo(-hw + cr, zf); s.quadraticCurveTo(-hw, zf, -hw, zf - cr); s.closePath(); return s;
-  };
-  // 1. Curved recessed plinth with warm indirect toe-kick LED glow + curved walnut cradle apron
-  k.add(new THREE.ExtrudeGeometry(dCurve(w - .1, d - .12, .22), { depth: .09, bevelEnabled: false, curveSegments: 20 }).rotateX(-PI / 2), M.gap, 0, 0, -.03);
-  k.box(w - .3, .006, .012, M.led, 0, .075, d / 2 - .07); // soft warm floor halo under reading sofa
-  k.add(new THREE.ExtrudeGeometry(dCurve(w, d, .26), { depth: .22, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 3, curveSegments: 24 }).rotateX(-PI / 2), M.wood, 0, .09, 0);
-  // subtle curved brass shadow band along the cradle base
-  k.add(new THREE.ExtrudeGeometry(dCurve(w + .01, d + .01, .265), { depth: .012, bevelEnabled: false, curveSegments: 24 }).rotateX(-PI / 2), M.brass, 0, .095, 0);
-
-  // 2. Plush curved-front upholstered seat mattress + soft wrap-around arched backrest crest
-  const seatY = .32, seatH = .16, top = seatY + seatH;
-  k.add(new THREE.ExtrudeGeometry(dCurve(w - .06, d - .06, .24), { depth: seatH, bevelEnabled: true, bevelThickness: .028, bevelSize: .024, bevelSegments: 4, curveSegments: 24 }).rotateX(-PI / 2), M.seat, 0, seatY, .01);
-  // sweeping arched upholstered backrest (rises gracefully in an arch at the center, curving into rolled arms!)
-  const archBack = new THREE.Shape(), hw = w / 2 - .03;
-  archBack.moveTo(-hw, 0); archBack.lineTo(hw, 0); archBack.lineTo(hw, .32);
-  archBack.quadraticCurveTo(hw, .54, hw * .55, .64);
-  archBack.quadraticCurveTo(0, .74, -hw * .55, .64);
-  archBack.quadraticCurveTo(-hw, .54, -hw, .32); archBack.closePath();
-  k.add(new THREE.ExtrudeGeometry(archBack, { depth: .11, bevelEnabled: true, bevelThickness: .026, bevelSize: .02, bevelSegments: 4, curveSegments: 28 }), M.seat, 0, top - .04, zb + .02);
-  // soft vertical channel flutes sculpted across the arched backrest
-  const cn = 7, cw = (w - .34) / cn;
-  for (let i = 0; i < cn; i++) {
-    const cx = -(w - .34) / 2 + cw * (i + .5), u = cx / hw, ch = .56 - u * u * .14;
-    k.box(cw - .014, ch, .048, M.seat, cx, top - .01, zb + .13, { r: .022 });
+P.windowSeat = (k, v) => { // airy, open coastal painted-cream shaker reading bench (Photo 1 + 4!) with light oak ledge, zero heavy walls, budget-smart!
+  const w = v.w || 1.34, d = v.d || .72, zb = -d / 2;
+  // 1. Airy warm cream painted shaker 3-drawer base (M.cabinet) with brushed brass cup pulls & subtle toe-kick glow
+  k.box(w - .06, .055, d - .1, M.gap, 0, 0, -.03).box(w - .14, .006, .012, M.led, 0, .05, d / 2 - .05);
+  k.box(w, .34, d - .02, M.cabinet, 0, .055, -.01, { r: .006 });
+  const dn = 2, dw = w / dn;
+  for (let i = 0; i < dn; i++) {
+    const dx = -w / 2 + dw * (i + .5);
+    k.box(dw - .024, .275, .016, M.cabinet, dx, .085, d / 2 - .01, { r: .004 });
+    k.box(dw - .11, .185, .006, M.linen, dx, .13, d / 2 - .001); // subtle light linen shaker panel inset
+    k.cyl(.03, .03, .012, M.brass, dx, .25, d / 2 + .006, { rx: PI / 2, seg: 18 }).box(.06, .009, .012, M.brass, dx, .263, d / 2 + .006);
   }
-  // twin sweeping curved walnut side cradles & plush cylindrical bolster armrests
-  for (const s of [-1, 1]) {
-    const armS = new THREE.Shape();
-    armS.moveTo(zb, .28); armS.lineTo(d / 2 - .22, .28); armS.quadraticCurveTo(d / 2 - .04, .28, d / 2 - .04, .46);
-    armS.quadraticCurveTo(d / 2 - .04, .66, d / 2 - .24, .68); armS.lineTo(zb + .12, .72); armS.quadraticCurveTo(zb, .72, zb, .56); armS.closePath();
-    k.add(new THREE.ExtrudeGeometry(armS, { depth: .042, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 3, curveSegments: 20 }).rotateY(-PI / 2), M.wood, s * (w / 2 - .02) + (s > 0 ? .02 : .022), 0, 0);
-    // rolled inner upholstered bolster arm
-    k.cyl(.068, .068, d - .26, M.seat, s * (w / 2 - .095), .67 - (d - .26) / 2, -.02, { rx: PI / 2, seg: 20 });
-    k.cyl(.062, .062, .46, M.olive, s * (w / 2 - .19), top + .062 - .23, -.04, { rx: PI / 2, seg: 20 }); // tucked olive side bolsters!
-  }
+  // slim warm light-oak seat lip (just a touch of wood warmth!)
+  k.box(w + .02, .024, d + .02, M.tableWood, 0, .395, .01, { r: .008, swap: true });
 
-  // 3. Cozy retiree reading styling: layered organic cushions, draped throw & round walnut tea tray
-  const pl = (x, sz, mat, ry, rz = 0, z = zb + .25) => k.add(pillow(sz, sz * .92, .16), mat, x, top + sz * .4, z, { rx: -.28, ry, rz });
-  pl(-.36, .44, M.cushion2, .22, .04); pl(.34, .44, M.cushion2, -.24, -.04);
-  pl(-.06, .38, M.accentPillow, .06, -.07, zb + .32); pl(.16, .34, M.block, -.16, .06, zb + .34);
-  // softly draped woven throw blanket spilling over the left curved seat front
-  k.add(drapeOver(.42, .42, .14, .24, .008), M.throw, -.36, top + .035, .19, { keepUV: true });
-  // round carved walnut tea tray with stoneware teapot, cup & open book on right seat
-  const tx = .32, tz = .14;
-  k.cyl(.155, .145, .02, M.wood, tx, top + .026, tz, { seg: 28 });
-  k.lathe([[0, 0], [.032, 0], [.05, .035], [.046, .08], [.024, .098], [0, .098]], M.ceramic, tx - .05, top + .046, tz - .02, { seg: 20 });
-  k.cyl(.024, .02, .052, M.clay, tx + .04, top + .046, tz + .04, { seg: 16 });
-  books(k, tx + .05, top + .046, tz - .05, 1, true, .14);
+  // 2. Plush, breathable cream bouclé bench cushion + soft low channel-tufted backrest cushion (open sides so sea breeze flows!)
+  const matY = .419, matH = .145, top = matY + matH;
+  k.box(w - .015, matH, d - .01, M.seat, 0, matY, .01, { r: .058 });
+  // soft curved-top upholstered backrest cushion resting cleanly against the sunlit plastered arch wall
+  const backS = new THREE.Shape(), bhw = w / 2 - .04;
+  backS.moveTo(-bhw, 0); backS.lineTo(bhw, 0); backS.lineTo(bhw, .3); backS.quadraticCurveTo(bhw, .48, 0, .52); backS.quadraticCurveTo(-bhw, .48, -bhw, .3); backS.closePath();
+  k.add(new THREE.ExtrudeGeometry(backS, { depth: .075, bevelEnabled: true, bevelThickness: .022, bevelSize: .018, bevelSegments: 4, curveSegments: 24 }), M.seat, 0, top - .02, zb + .015);
+  // twin cylindrical bolsters resting neatly at each open end as soft arms
+  for (const s of [-1, 1]) k.cyl(.062, .062, .48, M.olive, s * (w / 2 - .12), top + .062 - .24, -.02, { rx: PI / 2, seg: 20 });
+
+  // 3. Breezy coastal pillows + light oatmeal throw draped gracefully over the corner
+  const pl = (x, sz, mat, ry, rz = 0, z = zb + .2) => k.add(pillow(sz, sz * .94, .17), mat, x, top - .01 + sz * .42, z, { rx: -.26, ry, rz });
+  pl(-.38, .45, M.cushion2, .22, .04, zb + .19);
+  pl(.38, .44, M.cushion2, -.24, -.04, zb + .19);
+  pl(-.08, .38, M.block, .08, -.05, zb + .26);
+  pl(.18, .34, M.accentPillow, -.14, .06, zb + .28);
+  k.add(drapeOver(.42, .48, .14, .34, .012), M.cushion2, .34, top + .012, .19, { keepUV: true });
+  k.box(.4, .01, .02, M.throw, .34, top + .014, .32);
+
+  // 4. Airy round woven rope rug + slim light-oak round tea table with glowing candle lantern
+  k.add(new THREE.CylinderGeometry(.62, .62, .012, 56), M.rope, 0, .007, d / 2 + .46, { keepUV: true });
+  const tx = .56, tz = d / 2 + .34, th = .45;
+  k.cyl(.2, .2, .022, M.tableWood, tx, th - .022, tz, { seg: 32 }).cyl(.016, .011, th - .022, M.tableWood, tx - .1, 0, tz - .08, { seg: 12, rx: .1, rz: .1 })
+    .cyl(.016, .011, th - .022, M.tableWood, tx + .1, 0, tz - .08, { seg: 12, rx: .1, rz: -.1 })
+    .cyl(.016, .011, th - .022, M.tableWood, tx, 0, tz + .12, { seg: 12, rx: -.12 });
+  const lx = tx - .05, lz = tz - .02, lw = .11, lh = .18;
+  k.box(lw, .01, lw, M.brass, lx, th, lz).box(lw, .01, lw, M.brass, lx, th + lh, lz)
+    .lathe([[lw * .58, 0], [lw * .22, .035], [.01, .048], [0, .052]], M.brass, lx, th + lh + .01, lz, { seg: 4, ry: PI / 4 });
+  for (const a of [-1, 1]) for (const b of [-1, 1]) k.box(.007, lh, .007, M.brass, lx + a * (lw / 2 - .004), th, lz + b * (lw / 2 - .004));
+  k.cyl(.024, .024, .08, M.ceramic, lx, th + .01, lz, { seg: 14 }).ball(.009, M.flame, lx, th + .1, lz, { s: [.8, 1.8, .8], seg: 10 });
+  books(k, tx + .08, th, tz + .05, 2, true, .14);
 };
-P.nookShelves = (k) => { // sweeping curved & arched master library wall along north wall (z = 0 flush to wall, local x = world z - 1.72):
-  // Left (-1.44..-0.48): tall full-height arched library tower over curved fluted credenza (clear of AC!)
-  // Center (-0.48..+1.08): sweeping arched linen & walnut cove framing the reading sofa BELOW the split AC (y <= 2.22)!
-  // Right (+1.08..+1.42): curved quarter-round open walnut library column greeting you from the passage (clear of AC!)
-  const d = .26;
+P.nookShelves = (k) => { // Breathable, coastal, budget-smart library wall (Photo 1 + 2 + 4): airy painted cream cabinetry + shallow gypsum arch + light oak shelf touches!
+  // Zero heavy dark wood tunnel! All main framing is light painted cream (M.cabinet / M.archPlaster), with light oak (M.tableWood) accents only!
+  const PAL_B = [M.books, M.booksDark, M.sage, M.terracotta, M.olive, M.glazeOchre, M.books, M.clay];
+  const libRow = (x0, x1, y, z, lean = false) => {
+    let px = x0 + .015;
+    while (px < x1 - .045) {
+      if (lean && px > x1 - .13) { k.box(.022, .18, .13, M.sage, px + .035, y, z, { rz: -.24 }); break; }
+      const t = rr(.019, .036), h = rr(.155, .235), dp = rr(.12, .15);
+      k.box(t, h, dp, PAL_B[Math.floor(rnd() * PAL_B.length)], px + t / 2, y, z + rr(-.006, .006));
+      px += t + .003;
+    }
+  };
 
-  // === A. LEFT TALL ARCHED LIBRARY TOWER (x = -1.44 to -0.48, center = -0.96, width = 0.96, y = 0 to 2.66) ===
-  const lx = -.96, lw = .96, ly0 = .78, ly1 = 2.64, lh = ly1 - ly0;
-  // curved fluted walnut base credenza (y = 0 to 0.78) serving as built-in side table beside both desk & reading sofa!
-  k.box(lw - .06, .06, d - .04, M.gap, lx, 0, d / 2 - .01);
-  k.box(lw, ly0 - .06, d, M.wood, lx, .06, d / 2, { r: .018 });
-  for (let i = 0; i < 19; i++) k.cyl(.01, .01, ly0 - .1, M.wood, lx - lw / 2 + .035 + i * (lw - .07) / 18, .08, d + .004, { seg: 8 });
-  k.box(lw + .03, .032, d + .025, M.wood, lx, ly0 - .02, d / 2 + .008, { r: .01, swap: true }); // bullnose side-table top
-  for (const s of [-1, 1]) k.cyl(.026, .026, .012, M.brass, lx + s * .07, .64, d + .012, { rx: PI / 2, seg: 18 }); // paired brass pulls
-  // upper sweeping Roman-arch library bookcase (y = 0.78 to 2.64)
-  k.box(lw - .03, lh - .02, .016, M.linen, lx, ly0 + .01, .008);
-  const shL = new THREE.Shape([[-lw / 2, 0], [lw / 2, 0], [lw / 2, lh], [-lw / 2, lh]].map((p) => new THREE.Vector2(...p)));
-  const rL = lw / 2 - .055, oL = new THREE.Path();
-  oL.moveTo(-rL, .02); oL.lineTo(-rL, lh - .06 - rL); oL.absarc(0, lh - .06 - rL, rL, PI, 0, true); oL.lineTo(rL, .02); oL.closePath(); shL.holes.push(oL);
-  k.add(new THREE.ExtrudeGeometry(shL, { depth: .035, bevelEnabled: false, curveSegments: 32 }), M.wood, lx, ly0, d - .035);
-  for (const s of [-1, 1]) { k.box(.03, lh, d, M.wood, lx + s * (lw / 2 - .015), ly0, d / 2); k.cyl(.012, .012, lh, M.wood, lx + s * (lw / 2 - .015), ly0, d + .004, { seg: 10 }); }
-  k.box(lw + .04, .04, d + .03, M.wood, lx, ly1, d / 2 + .005, { r: .01, swap: true });
-  // classic satin-brass library picture light at crown
-  k.box(.32, .02, .048, M.brass, lx, ly1 + .02, d + .08, { r: .006 }).box(.014, .014, .07, M.brass, lx, ly1 + .024, d + .04).box(.28, .006, .012, M.led, lx, ly1 + .014, d + .095);
-  k.plane(lw + .08, .85, M.glowDown, lx, ly1 - .42, d - .01);
-  // 4 warm-lit curved-edge library shelves inside the tall arch
-  [1.16, 1.54, 1.92, 2.28].forEach((y, idx) => {
-    const sw = idx === 3 ? lw - .18 : lw - .06;
-    k.box(sw, .026, d - .02, M.wood, lx, y, d / 2, { r: .006, swap: true });
-    k.box(sw - .06, .006, .01, M.led, lx, y - .006, .05).plane(sw - .04, .32, M.glowDown, lx, y - .17, .018);
-  });
-  // warm curated styling on all 5 levels (y = 0.81, 1.19, 1.57, 1.95, 2.31)
-  books(k, lx - .38, .812, .12, 9, false, .18); vase(k, 'round', lx + .24, .812, .12, .72, M.ceramic); sprig(k, lx + .24, .93, .12, .24, 5, M.leafSoft, .45);
-  books(k, lx - .34, 1.186, .12, 5, true, .2); vase(k, 'bowl', lx + .02, 1.186, .12, .58, M.bisque); books(k, lx + .14, 1.186, .12, 7, false, .19);
-  books(k, lx - .36, 1.566, .12, 10, false, .18); k.box(.024, .2, .15, M.terracotta, lx + .02, 1.566, .12, { rz: -.22 }); vase(k, 'slim', lx + .28, 1.566, .12, .75, M.clay);
-  k.box(.18, .22, .012, M.wood, lx - .16, 1.946, .1, { rx: -.1 }).plane(.15, .19, M.mural, lx - .16, 2.056, .108, { rx: -.1 }); books(k, lx + .04, 1.946, .12, 7, false, .18);
-  books(k, lx - .14, 2.306, .12, 5, false, .16); vase(k, 'round', lx + .15, 2.306, .12, .52, M.ceramic);
-  trailing(k, lx - .31, 2.38, .17, .66, 10, M.terracotta, .7);
-
-  // === B. CENTER SWEEPING ARCHED READING COVE (x = -0.48 to +1.08, center = +0.30, width = 1.56, y = 0.85 to 2.20 — stops cleanly BELOW split AC!) ===
-  const cx = .30, cw = 1.56, cy0 = .85, cy1 = 2.18, ch = cy1 - cy0;
-  // grand gentle segmental arch in warm taupe linen + fluted walnut trim & glowing arched halo
-  const coveS = new THREE.Shape(), chw = cw / 2 - .02;
-  coveS.moveTo(-chw, 0); coveS.lineTo(chw, 0); coveS.lineTo(chw, ch - .38);
-  coveS.quadraticCurveTo(chw, ch, 0, ch); coveS.quadraticCurveTo(-chw, ch, -chw, ch - .38); coveS.closePath();
-  k.add(new THREE.ExtrudeGeometry(coveS, { depth: .018, bevelEnabled: false, curveSegments: 36 }), M.linen, cx, cy0, .004);
-  // arched walnut perimeter frame + soft recessed brass accent line following the curve
-  const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24, ang = PI * (1 - t); pts.push([cx + Math.cos(ang) * chw, cy0 + ch - .38 + Math.sin(ang) * .38, .024]); }
-  k.tube(pts, .016, M.wood, { seg: 32, rs: 8 });
-  k.tube(pts.map(([x, y, z]) => [x, y - .022, z - .004]), .005, M.led, { seg: 28, rs: 6 }); // glowing curved arch light ribbon!
-  k.plane(cw - .12, .5, M.glowDown, cx, cy1 - .28, .024);
-  // curved bullnose walnut floating display ledge inside the arch (y = 1.56)
-  const shelfS = new THREE.Shape(), sw = 1.06, sd = .17;
-  shelfS.moveTo(-sw / 2, 0); shelfS.lineTo(sw / 2, 0); shelfS.quadraticCurveTo(sw / 2, sd, sw / 2 - .14, sd);
-  shelfS.lineTo(-sw / 2 + .14, sd); shelfS.quadraticCurveTo(-sw / 2, sd, -sw / 2, 0); shelfS.closePath();
-  k.add(new THREE.ExtrudeGeometry(shelfS, { depth: .028, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 2, curveSegments: 16 }).rotateX(PI / 2), M.wood, cx, 1.588, .015);
-  k.box(sw - .2, .006, .01, M.led, cx, 1.555, .04).plane(sw - .1, .38, M.glowDown, cx, 1.36, .024);
-  // curated art & warm objects on the curved gallery ledge
-  k.box(.26, .34, .012, M.wood, cx - .24, 1.588, .06, { rx: -.08 }).plane(.23, .31, M.abstract, cx - .24, 1.758, .068, { rx: -.08 });
-  k.box(.2, .26, .012, M.brass, cx + .02, 1.588, .06, { rx: -.08 }).plane(.18, .24, M.mural, cx + .02, 1.718, .068, { rx: -.08 });
-  vase(k, 'round', cx + .28, 1.588, .09, .62, M.ceramic); sprig(k, cx + .28, 1.69, .09, .22, 4, M.leafSoft, .4);
-  k.ball(.034, M.brass, cx - .42, 1.622, .09, { seg: 16 });
-  // twin warm satin-brass arched swing-arm reading sconces flanking the sofa (perfect for evening reading!)
+  // === A. CENTER AIRY PAINTED GYPSUM ARCH NICHE (x = -0.37..+0.97, width = 1.34, SHALLOW 0.28 m depth — open, breezy, affordable POP/gypsum arch! Stops cleanly below AC at y = 2.24) ===
+  const cx = .30, cw = 1.34, cd = .28, cyTop = 2.24, rOut = cw / 2, rIn = rOut - .06, ySp = cyTop - rOut;
+  // slim sculpted cream plaster arch canopy (just 28 cm deep — frames the nook without boxing you in!)
+  const archS = new THREE.Shape();
+  archS.moveTo(-rOut, .56); archS.lineTo(-rOut, ySp); archS.absarc(0, ySp, rOut, PI, 0, true); archS.lineTo(rOut, .56);
+  archS.lineTo(rIn, .56); archS.lineTo(rIn, ySp); archS.absarc(0, ySp, rIn, 0, PI, false); archS.lineTo(-rIn, .56); archS.closePath();
+  k.add(new THREE.ExtrudeGeometry(archS, { depth: cd, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 3, curveSegments: 40 }), M.archPlaster, cx, 0, 0);
+  // soft recessed warm LED arch halo tucked inside the cream plaster curve
+  const arcPts = []; for (let i = 0; i <= 24; i++) { const a = PI * (1 - i / 24); arcPts.push([cx + Math.cos(a) * (rIn - .01), ySp + Math.sin(a) * (rIn - .01), cd - .04]); }
+  k.tube(arcPts, .005, M.led, { seg: 28, rs: 6 });
+  // light breathable linen-plaster back inside the arch
+  const backS = new THREE.Shape();
+  backS.moveTo(-rIn, .56); backS.lineTo(rIn, .56); backS.lineTo(rIn, ySp); backS.absarc(0, ySp, rIn, 0, PI, false); backS.closePath();
+  k.add(new THREE.ExtrudeGeometry(backS, { depth: .014, bevelEnabled: false, curveSegments: 36 }), M.linen, cx, 0, .002);
+  // ONE airy curved-edge light-oak floating gallery shelf tucked inside the upper arch (y = 1.56) — keeps headroom wide open!
+  const shY = 1.56, shW = rIn * 2 - .02;
+  k.box(shW, .026, .2, M.tableWood, cx, shY, .11, { r: .007, swap: true });
+  k.box(shW - .1, .005, .009, M.led, cx, shY - .005, .04).plane(shW - .06, .38, M.glowDown, cx, shY - .2, .022);
+  // light coastal curated objects + small book clusters on the arch shelf (plenty of breathing space!)
+  libRow(cx - shW / 2 + .06, cx - .2, shY + .026, .11, true);
+  k.box(.22, .27, .012, M.tableWood, cx - .02, shY + .026, .06, { rx: -.08 }).plane(.19, .24, M.mural, cx - .02, shY + .161, .068, { rx: -.08 });
+  vase(k, 'round', cx + .22, shY + .026, .11, .6, M.ceramic); sprig(k, cx + .22, shY + .125, .11, .2, 5, M.leafSoft, .5);
+  books(k, cx + .4, shY + .026, .11, 3, true, .18);
+  // twin petite satin-brass & warm-linen swing-arm reading sconces flanking the airy arch back
   for (const s of [-1, 1]) {
-    const sx = cx + s * .62, sy = 1.36;
-    k.cyl(.038, .038, .014, M.brass, sx, sy, .02, { rx: PI / 2, seg: 20 });
-    k.tube([[sx, sy, .02], [sx, sy + .03, .11], [sx - s * .04, sy + .01, .16]], .006, M.brass, { seg: 12, rs: 6 });
-    k.cyl(.048, .076, .12, M.linenShade, sx - s * .04, sy - .1, .165, { seg: 22 }).ball(.024, M.bulb, sx - s * .04, sy - .05, .165);
-    k.plane(.48, .48, M.glowDisc, sx - s * .02, sy - .04, .026);
+    const sx = cx + s * .42, sy = 1.24;
+    k.cyl(.034, .034, .012, M.brass, sx, sy, .018, { rx: PI / 2, seg: 20 });
+    k.tube([[sx, sy, .018], [sx, sy + .02, .1], [sx - s * .03, sy, .14]], .0055, M.brass, { seg: 10, rs: 6 });
+    k.cyl(.042, .068, .105, M.linenShade, sx - s * .03, sy - .095, .145, { seg: 22 }).ball(.02, M.bulb, sx - s * .03, sy - .05, .145);
+    k.plane(.44, .44, M.glowDisc, sx - s * .02, sy - .04, .024);
   }
 
-  // === C. RIGHT CURVED QUARTER-ROUND OPEN LIBRARY COLUMN (x = +1.08 to +1.42, y = 0 to 2.64, clear of AC!) ===
-  const rx = 1.08, rr_ = .34, rh = 2.64;
-  // warm back + curved quarter-circle vertical wood side & plinth
-  k.box(rr_, rh, .016, M.linen, rx + rr_ / 2, 0, .008);
-  k.box(.028, rh, d, M.wood, rx + .014, 0, d / 2);
-  // quarter-round curved shelves (zero sharp passage corner!)
-  const qShelf = (rad, dep) => {
-    const s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(rad, 0); s.absarc(0, 0, rad, 0, PI / 2, false); s.closePath();
-    return new THREE.ExtrudeGeometry(s, { depth: dep, bevelEnabled: true, bevelThickness: .004, bevelSize: .004, bevelSegments: 2, curveSegments: 24 }).rotateX(PI / 2);
+  // === B. AIRY PAINTED CREAM FLANKING BOOKCASES WITH LIGHT-OAK SHELVES (Photo 1 + 2: light, breezy, budget-smart!) ===
+  const bookcase = (x0, x1, vineLeft) => {
+    const bw = x1 - x0, bx = (x0 + x1) / 2, bd = .28, bh = 2.66, baseH = .56;
+    // painted warm-cream outer frame & crown cornice (blends effortlessly with the sunlit bedroom walls!)
+    k.box(bw, bh, .014, M.wall, bx, 0, .007);
+    for (const s of [-1, 1]) k.box(.026, bh, bd, M.cabinet, bx + s * (bw / 2 - .013), 0, bd / 2);
+    k.box(bw + .028, .042, bd + .022, M.cabinet, bx, bh, bd / 2 + .004, { r: .006 });
+    // airy painted cream shaker cabinet base with brass cup pull (matches reading bench!)
+    k.box(bw - .03, baseH, bd - .015, M.cabinet, bx, .05, bd / 2 - .008);
+    k.box(bw - .05, .05, bd - .05, M.gap, bx, 0, bd / 2 - .02);
+    k.box(bw - .07, baseH - .12, .014, M.cabinet, bx, .11, bd - .006, { r: .004 });
+    k.box(bw - .15, baseH - .21, .005, M.linen, bx, .155, bd);
+    k.cyl(.026, .026, .012, M.brass, bx, .49, bd + .005, { rx: PI / 2, seg: 18 });
+    // 5 breathable light-oak shelves (M.tableWood) with open coastal styling — books + ceramics + breathing room!
+    const ys = [.56, .96, 1.36, 1.76, 2.16];
+    ys.forEach((y, idx) => {
+      k.box(bw - .03, .024, bd - .015, M.tableWood, bx, y, bd / 2, { swap: true });
+      if (idx > 0) k.box(bw - .1, .005, .008, M.led, bx, y - .005, .05);
+      const sy = y + .024;
+      if (idx === 2) { // airy art + ceramic focal shelf
+        k.box(.22, .24, .012, M.tableWood, bx - .07, sy, .11, { rx: -.08 }).plane(.19, .21, vineLeft ? M.mural : M.abstract, bx - .07, sy + .12, .118, { rx: -.08 });
+        vase(k, 'round', bx + .12, sy, .13, .56, M.ceramic); sprig(k, bx + .12, sy + .1, .13, .16, 4, M.leafSoft, .48);
+      } else if (idx === 1) { // horizontal stack + ceramic bowl + open breathing room
+        books(k, bx - .08, sy, .13, 3, true, .17); vase(k, 'bowl', bx + .11, sy, .13, .55, M.bisque);
+      } else if (idx === 4) { // top shelf: compact book cluster + trailing vine
+        libRow(vineLeft ? bx - .02 : x0 + .04, vineLeft ? x1 - .04 : bx + .04, sy, .13);
+      } else {
+        libRow(x0 + .05, x1 - .05, sy, .13, idx === 3);
+      }
+    });
+    // breezy green cascading vine softening the outer cream edge
+    trailing(k, vineLeft ? x0 + .11 : x1 - .11, 2.26, bd - .04, .78, 10, M.ceramic, .76);
   };
-  k.add(qShelf(rr_ - .01, .05), M.gap, rx + .01, .05, .01);
-  // solid curved quarter-cylinder lower cabinet (y = 0.05 to 0.78) echoing the desk drum!
-  k.add(qShelf(rr_, .73), M.wood, rx + .01, .78, .01);
-  for (let i = 1; i < 8; i++) { const a = (i / 8) * (PI / 2); k.cyl(.009, .009, .7, M.wood, rx + .01 + Math.cos(a) * rr_, .06, .01 + Math.sin(a) * rr_, { seg: 8 }); }
-  // 5 graceful curved quarter-round open shelves up to the ceiling cornice
-  [.78, 1.18, 1.56, 1.94, 2.30, 2.64].forEach((y, idx) => {
-    k.add(qShelf(idx === 5 ? rr_ + .02 : rr_, .028), M.wood, rx + .01, y + .028, .01);
-    if (idx > 0 && idx < 5) k.box(.2, .006, .01, M.led, rx + .14, y - .005, .05);
-  });
-  // warm sculptural styling on the curved welcoming end-shelves
-  vase(k, 'tall', rx + .16, .81, .14, .7, M.ceramic);
-  books(k, rx + .15, 1.21, .14, 3, true, .16);
-  vase(k, 'bowl', rx + .16, 1.59, .14, .58, M.bisque);
-  books(k, rx + .15, 1.97, .14, 4, true, .15);
-  trailing(k, rx + .18, 2.38, .15, .62, 8, M.bisque, .68);
+  bookcase(-.92, -.37, true);  // Left airy cream bookcase (z = 0.80..1.35, clears desk & AC!)
+  bookcase(.97, 1.46, false);  // Right airy cream bookcase (z = 2.69..3.18, clears AC!)
 };
 P.acCabinet = (k) => { // slatted walnut screen round an outdoor AC unit, topped with a planter; front (+z) faces the balcony
   const w = .9, d = .45, h = .66;
@@ -1227,19 +1193,19 @@ const LIST = [
   ['bedM', 'Master bed', 'bedMaster', 1.41, 1.71, R, 1.95, 2.25, { slots: ['bedding', 'bedBase', 'throw', 'cushion'] }],
   ['nsM1', 'Nightstand (window)', 'nightstand', 0.445, 0.48, R, .48, .42, { slots: ['wood'], v: { float: 1 } }],
   ['nsM2', 'Nightstand (door)', 'nightstand', 0.445, 2.94, R, .48, .42, { slots: ['wood'], v: { v: 1, float: 1 } }],
-  ['nookSh', 'Nook book shelves', 'nookShelves', 5.295, 1.72, L, 2.86, .26, { fixed: 1, nocol: 1, slots: ['wood', 'linen'] }],
+  ['nookSh', 'Nook book shelves', 'nookShelves', 5.295, 1.72, L, 2.38, .28, { fixed: 1, nocol: 1, slots: ['cabinet', 'tableWood', 'linen'] }],
   ['acM', 'Split AC (master)', 'splitAC', 5.295, 2.02, L, .9, .2, { fixed: 1, nocol: 1, y: 2.38 }],
   ['acG', 'Split AC (guest)', 'splitAC', 3.02, 10.2, L, .9, .2, { fixed: 1, nocol: 1, y: 2.3 }],
   ['acL', 'Split AC (living)', 'splitAC', 5.52, 3.36, R, .9, .2, { fixed: 1, nocol: 1, y: 2.25 }],
   ['acD', 'Split AC (dining)', 'splitAC', 5.52, 7.15, R, .9, .2, { fixed: 1, nocol: 1, y: 2.4 }],
-  ['desk', 'Study table', 'desk', 4.2, 0.51, 0, 1.44, .56, { fixed: 1, slots: ['wood', 'throw'] }],
-  ['deskChair', 'Study chair', 'chair', 4.18, 1.04, 180, .52, .52, { slots: ['chair', 'tableWood'], round: 1 }],
+  ['desk', 'Study table', 'desk', 4.18, 0.5, 0, 1.4, .54, { fixed: 1, slots: ['tableWood', 'cabinet'] }],
+  ['deskChair', 'Study chair', 'chair', 4.16, 1.02, 180, .52, .52, { slots: ['chair', 'tableWood'], round: 1 }],
   ['mirror', 'Full-length mirror', 'mirror', 3.07, 0.225, 0, .82, .05, { fixed: 1 }],
   ['ward', 'Master wardrobe', 'wardrobe', 2.97, 3.557, 180, 3.08, .6, { sx: .915, fixed: 1, slots: ['wood'] }],
   ['curtM1', 'Master curtains', 'curtains', 1.55, 0.31, 0, 2.5, .1, { fixed: 1, nocol: 1, curtain: 1, v: { w: 2.3 } }],
   ['curtM2', 'Swept linen curtain', 'swept', 4.07, .25, 0, 1.15, .1, { fixed: 1, nocol: 1, curtain: 1, slots: ['sheerLinen'], v: { w: 1.14 } }],
-  ['seat', 'Window daybed', 'windowSeat', 4.85, 2.02, L, 1.52, .8, { fixed: 1, slots: ['seat', 'olive', 'wood', 'cushion2', 'throw'], v: { w: 1.52, d: .8 } }],
-  ['rattan', 'Rattan pendant', 'rattanLamp', 4.35, 2.02, 0, .42, .42, { nocol: 1 }],
+  ['seat', 'Window daybed', 'windowSeat', 4.91, 2.02, L, 1.34, .72, { fixed: 1, slots: ['seat', 'olive', 'cabinet', 'tableWood', 'cushion2'], v: { w: 1.34, d: .72 } }],
+  ['rattan', 'Rattan pendant', 'rattanLamp', 4.08, 2.02, 0, .42, .42, { nocol: 1 }],
   ['cane', 'Cane headboard panel', 'caneWall', 0.23, 9.42, R, 3.2, .05, { sx: .92, fixed: 1, nocol: 1, slots: ['wood', 'cane'] }],
   ['rugG', 'Guest rug', 'juteRug', 1.62, 9.4, 0, 2.1, 2.4, { flat: 1, slots: ['jute'], v: { w: 2.1, d: 2.4 } }],
   ['bedG', 'Sofa cum bed', 'sofaBed', 0.69, 9.46, R, 2.0, .95, { fixed: 1, slots: ['bedding', 'bedBase', 'throw', 'accentPillow', 'cushion2', 'wood'], v: { state: 'sofa' } }],
