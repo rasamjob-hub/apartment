@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apartment Walkthrough</title>
+<meta name="claude:search" content="An interactive 3D walkthrough of a two-bedroom apartment with sea and city views. Walk through the rooms in first person, jump between room views, switch to a dollhouse or floor plan, and change styles, materials, furniture and lighting. Looks like a warm, photo-real interior render with a customize panel and a mini-map.">
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D view of the apartment"></canvas>
+<div id="fade"></div>
+<div id="cross" hidden></div>
+<header id="top">
+  <div class="seg" id="moods" role="group" aria-label="Lighting"></div>
+  <div class="seg" id="views" role="group" aria-label="Overview"></div>
+</header>
+<div id="hint"></div>
+<div id="toast" role="status"></div>
+<figure id="map"><canvas id="mapc" aria-label="Floor plan. Click to jump."></canvas><figcaption id="where"></figcaption></figure>
+<nav id="rooms" aria-label="Rooms and views"></nav>
+<button id="toggle" aria-expanded="true" aria-controls="panel">Customize</button>
+<aside id="panel"></aside>
+<div id="stick" hidden><i></i></div>
+<div id="load">Preparing the apartment…</div>
+<script>/*JS*/</script>
+</body>
+</html>
