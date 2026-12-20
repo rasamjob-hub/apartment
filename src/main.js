@@ -14,14 +14,14 @@ import { STYLES, MOODS, DEFAULT_DECOR } from './presets.js';
 import { buildViews } from './views.js';
 import { createUI } from './ui.js';
 import { at, L0, L1 } from './layout.js';
-import { PHONE } from './device.js';
+import { PHONE, LITE, CRASHED, stage } from './device.js';
 
 const $ = (s) => document.querySelector(s), view = $('#view');
 const EYE = 1.65, RAD = .18;
 
 /* ---------- state ---------- */
 const KEY = 'apartment-walkthrough-v1';
-const fresh = () => { const { name, note, ...s } = STYLES.warm; return { style: 'warm', mood: 'day', quality: PHONE ? 'fast' : 'high', ...s, ...DEFAULT_DECOR, items: {}, added: [], layout: 4 }; };
+const fresh = () => { const { name, note, ...s } = STYLES.warm; return { style: 'warm', mood: 'day', quality: PHONE || LITE ? 'fast' : 'high', ...s, ...DEFAULT_DECOR, items: {}, added: [], layout: 4 }; };
 let S = fresh();
 try {
   const old = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -29,7 +29,7 @@ try {
     if (!(old.layout >= 2)) for (const p of [...Object.values(old.items || {}), ...(old.added || [])]) if (p.x != null && p.z != null) [p.x, p.z] = at(p.x, p.z); // designs saved before the rooms were re-measured
     if (!(old.layout >= 3)) for (const [k, v] of Object.entries({ stone: 'cream', rug: '#7b8248', chair: '#e8dccb', rugShape: 'oval', tap: 'square', tapFinish: 'black' })) if (old[k] === v) delete old[k]; // untouched choices pick up the new design
     if (!(old.layout >= 4) && old.bath2 === 'tadelakt') delete old.bath2;
-    S = { ...S, ...old, layout: 4 }; if (PHONE) S.quality = 'fast'; // phones always start light, whatever was saved
+    S = { ...S, ...old, layout: 4 }; if (PHONE || LITE) S.quality = 'fast'; // phones always start light, whatever was saved
   }
 } catch { /* storage unavailable */ }
 const past = []; let snap = JSON.stringify(S), saveT;
@@ -43,7 +43,7 @@ const save = () => { clearTimeout(saveT); saveT = setTimeout(commit, 250); };
 
 /* ---------- renderer ---------- */
 const renderer = new THREE.WebGLRenderer({ canvas: view, antialias: !PHONE, powerPreference: 'high-performance' });
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.enabled = !LITE; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; // light mode: no shadows
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, 1, .05, 220); camera.rotation.order = 'YXZ';
 const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
@@ -79,7 +79,7 @@ function renderMirror() {
 }
 
 /* ---------- build ---------- */
-const arch = buildArchitecture(scene);
+stage('building rooms'); const arch = buildArchitecture(scene);
 const slabMesh = arch.shell.children.find((m) => m.userData.mat === 'cap');
 const items = buildFurniture(scene), byId = Object.fromEntries(items.map((i) => [i.id, i]));
 
@@ -403,6 +403,9 @@ function draw(dt) {
 function frame(dt) { step(dt); draw(dt); }
 const ui = createUI(api);
 if (!Array.isArray(S.added)) S.added = []; resize(); applySurfaces(); applyVariants(true); for (const a of S.added) spawn(a); for (const i of items) { const v = S.items[i.id]?.v; if (v) { i.v0 = { ...i.v }; Object.assign(i.v, v); rebuild(i); } } items.forEach((i) => { placeItem(i); applyOverrides(i); }); syncTableMode(); applyMood(); go('living', true); ui.sync();
-renderer.setAnimationLoop(loop);
+stage('first frame'); renderer.setAnimationLoop(loop);
+setTimeout(() => stage('ok'), 12000); // survived start-up
+view.addEventListener('webglcontextlost', (e) => { e.preventDefault(); stage('graphics lost'); ui.toast('The phone ran out of graphics memory. Reload the page to continue in light mode.'); });
+if (CRASHED) setTimeout(() => ui.toast('The last visit did not finish loading, so this one runs in light mode'), 1500); else if (LITE) setTimeout(() => ui.toast('Light mode is on. Add ?full to the address for full detail.'), 1500);
 requestAnimationFrame(() => requestAnimationFrame(() => { $('#load').style.opacity = 0; setTimeout(() => $('#load').remove(), 800); }));
 window.__app = { api, items, byId, pos, PRESETS, go, select, perf, sim(dt) { walk(dt); doors(dt); }, frame, renderer, keys, look(y, p) { yaw = y; pitch = p; }, get S() { return S; }, blocked, arch };

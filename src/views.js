@@ -2,7 +2,7 @@
 // Painted on half-cylinders. A ground point d metres away sits at y = eye - R * ALT / d.
 import * as THREE from 'three';
 import { rnd, reseed } from './textures.js';
-import { PHONE, shrink } from './device.js';
+import { LOW, LITE } from './device.js';
 
 const R = 70, ALT = 65, EYE = 1.65, TOP = 110, BOT = -130, W = 4096, HH = 2048, PX = HH / (TOP - BOT), AX = W / Math.PI;
 const rr = (a, b) => a + (b - a) * rnd(), Y = (y) => (TOP - y) * PX, gy = (d, h = 0) => Y(EYE + (R * (h - ALT)) / d), HZ = Y(EYE);
@@ -13,6 +13,8 @@ const LOOK = {
   golden: { sky: ['#6f8fb4', '#f0b27c', '#ffdc9f'], haze: '#f7cf9c', sea: ['#f5c58a', '#b98a6c', '#6a6a6c'], mang: ['#6f6a3c', '#47482a', '#a08646'], mud: '#a8835a', bld: ['#f3c795', '#e2ad7c', '#cf9a70', '#d9b99a', '#f0b981', '#b79a86'], win: '#7b6a62', ground: '#8f8058', lit: .12, light: 1 },
   evening: { sky: ['#0b1226', '#27305a', '#8a5c6a'], haze: '#4d4560', sea: ['#5b4d66', '#1d2740', '#111a2b'], mang: ['#141e1c', '#0b1312', '#1c2a24'], mud: '#1f2430', bld: ['#2a2d3f', '#23273a', '#31324a', '#1d2133', '#2c2a3c', '#34344c'], win: '#151a2a', ground: '#12161f', lit: .5, light: .5 },
 };
+const DIV = LITE ? 4 : LOW ? 2 : 1; // phones paint the panoramas at half size (light mode: a quarter), in the same 4096-wide units
+function sheet() { const c = document.createElement('canvas'); c.width = W / DIV; c.height = HH / DIV; const g = c.getContext('2d'); g.scale(1 / DIV, 1 / DIV); return [c, g]; }
 function sky(g, L) {
   const s = g.createLinearGradient(0, 0, 0, HZ); s.addColorStop(0, L.sky[0]); s.addColorStop(.62, L.sky[1]); s.addColorStop(1, L.sky[2]); g.fillStyle = s; g.fillRect(0, 0, W, HZ + 2);
   g.save(); g.filter = 'blur(14px)';
@@ -20,7 +22,7 @@ function sky(g, L) {
   g.restore();
 }
 function paintSea(mood) {
-  const c = document.createElement('canvas'), g = c.getContext('2d'), L = LOOK[mood]; c.width = W; c.height = HH; reseed(4242); sky(g, L);
+  const [c, g] = sheet(), L = LOOK[mood]; reseed(4242); sky(g, L);
   const sx = W * .42, shore = (x) => 420 + 90 * Math.sin(x / 520) + 45 * Math.sin(x / 190 + 1) + 14 * Math.sin(x / 47);
   if (mood === 'golden') { const y = HZ - 19 * PX, q = g.createRadialGradient(sx, y, 0, sx, y, 620); q.addColorStop(0, 'rgba(255,250,224,1)'); q.addColorStop(.045, 'rgba(255,240,190,1)'); q.addColorStop(.07, 'rgba(255,205,130,.6)'); q.addColorStop(1, 'rgba(255,180,100,0)'); g.fillStyle = q; g.fillRect(0, 0, W, HZ); }
   const s = g.createLinearGradient(0, HZ, 0, gy(250)); s.addColorStop(0, L.sea[0]); s.addColorStop(.25, L.sea[1]); s.addColorStop(1, L.sea[2]); g.fillStyle = s; g.fillRect(0, HZ, W, HH);
@@ -48,7 +50,7 @@ function paintSea(mood) {
   return c;
 }
 function paintCity(mood) {
-  const c = document.createElement('canvas'), g = c.getContext('2d'), L = LOOK[mood]; c.width = W; c.height = HH; reseed(977); sky(g, L);
+  const [c, g] = sheet(), L = LOOK[mood]; reseed(977); sky(g, L);
   const s = g.createLinearGradient(0, HZ, 0, HH); s.addColorStop(0, L.haze); s.addColorStop(.08, mix(L.haze, L.ground, .6)); s.addColorStop(.3, L.ground); g.fillStyle = s; g.fillRect(0, HZ, W, HH);
   g.fillStyle = mix(L.haze, L.sky[1], .45); g.beginPath(); g.moveTo(0, HZ + 4); for (let x = 0; x <= W; x += 10) g.lineTo(x, HZ - 16 - 13 * Math.sin(x / 330) - 8 * Math.sin(x / 121 + 2)); g.lineTo(W, HZ + 4); g.fill(); // hills
   for (let d = 3600; d > 120; d *= .9) {
@@ -78,7 +80,7 @@ function paintCity(mood) {
   return c;
 }
 const cache = {};
-const tex = (side, mood) => (cache[side + mood] ||= (() => { const c = side === 'sea' ? paintSea(mood) : paintCity(mood), t = new THREE.CanvasTexture(PHONE ? shrink(c, 2) : c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = PHONE ? 1 : 4; return t; })());
+const tex = (side, mood) => (cache[side + mood] ||= (() => { const c = side === 'sea' ? paintSea(mood) : paintCity(mood), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = LOW ? 1 : 4; return t; })());
 const forget = (mood) => { for (const k of Object.keys(cache)) if (!k.endsWith(mood)) { cache[k].dispose(); delete cache[k]; } }; // keep only the panoramas of the current mood
 
 export function buildViews(scene) {

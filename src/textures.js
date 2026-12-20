@@ -1,23 +1,23 @@
 // Every texture in the app is painted here on a canvas. No external images.
 import * as THREE from 'three';
 import { STATUE } from './statue.js';
-import { PHONE, shrink } from './device.js';
+import { PHONE, LOW, scaleFor } from './device.js';
 
 let seed = 7;
 export const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 export const reseed = (s) => { seed = s; };
 const rr = (a, b) => a + (b - a) * rnd();
 
-function canvas(w, h = w) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  return [c, c.getContext('2d')];
+function canvas(w, h = w) { // drawing code always works in full-size units; on phones the canvas itself is smaller and scaled
+  const k = scaleFor(w, h), c = document.createElement('canvas'); c.width = Math.round(w / k); c.height = Math.round(h / k);
+  const g = c.getContext('2d'); if (k > 1) g.scale(1 / k, 1 / k);
+  return [c, g];
 }
 function tex(c, { size = 1, sizeY = size, srgb = true, repeat = true, keep = false } = {}) {
-  if (PHONE && !keep) c = shrink(c, Math.max(c.width, c.height) > 1024 ? 4 : 2); // phones: 2048 -> 512, 1024 -> 512
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / size, 1 / sizeY); }
-  t.anisotropy = PHONE ? 2 : 8;
+  t.anisotropy = LOW ? 2 : 8;
   return t;
 }
 const cache = new Map();
