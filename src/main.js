@@ -14,13 +14,13 @@ import { STYLES, MOODS, DEFAULT_DECOR } from './presets.js';
 import { buildViews } from './views.js';
 import { createUI } from './ui.js';
 import { at, L0, L1 } from './layout.js';
+import { PHONE } from './device.js';
 
 const $ = (s) => document.querySelector(s), view = $('#view');
 const EYE = 1.65, RAD = .18;
 
 /* ---------- state ---------- */
 const KEY = 'apartment-walkthrough-v1';
-const PHONE = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900; // phones get lighter rendering
 const fresh = () => { const { name, note, ...s } = STYLES.warm; return { style: 'warm', mood: 'day', quality: PHONE ? 'fast' : 'high', ...s, ...DEFAULT_DECOR, items: {}, added: [], layout: 4 }; };
 let S = fresh();
 try {
@@ -29,7 +29,7 @@ try {
     if (!(old.layout >= 2)) for (const p of [...Object.values(old.items || {}), ...(old.added || [])]) if (p.x != null && p.z != null) [p.x, p.z] = at(p.x, p.z); // designs saved before the rooms were re-measured
     if (!(old.layout >= 3)) for (const [k, v] of Object.entries({ stone: 'cream', rug: '#7b8248', chair: '#e8dccb', rugShape: 'oval', tap: 'square', tapFinish: 'black' })) if (old[k] === v) delete old[k]; // untouched choices pick up the new design
     if (!(old.layout >= 4) && old.bath2 === 'tadelakt') delete old.bath2;
-    S = { ...S, ...old, layout: 4 };
+    S = { ...S, ...old, layout: 4 }; if (PHONE) S.quality = 'fast'; // phones always start light, whatever was saved
   }
 } catch { /* storage unavailable */ }
 const past = []; let snap = JSON.stringify(S), saveT;
@@ -50,7 +50,7 @@ const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(
 let wake = 0; const dirty = () => { renderer.shadowMap.needsUpdate = true; wake = performance.now() + 300; };
 
 /* ---------- floor with planar reflection ---------- */
-const mirrorRT = new THREE.WebGLRenderTarget(512, 512, { type: THREE.HalfFloatType });
+const mirrorRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }); // sized in resize(), only when the floor reflection is on
 const mirrorCam = new THREE.PerspectiveCamera(), fu = { tRefl: { value: mirrorRT.texture }, reflM: { value: new THREE.Matrix4() }, reflK: { value: .5 }, reflR: { value: .004 } };
 M.floor = new THREE.MeshStandardMaterial({ map: T.floorTex(S.floor), roughness: .3 }); M.floor.name = 'floor';
 M.floor.onBeforeCompile = (s) => {
@@ -87,7 +87,7 @@ const views = buildViews(scene), outdoors = views.group;
 
 /* ---------- lights ---------- */
 const hemi = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight();
-sun.target.position.set(4.3, .6, 5.6); sun.castShadow = true; sun.shadow.mapSize.set(PHONE ? 2048 : 4096, PHONE ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 2.5;
+sun.target.position.set(4.3, .6, 5.6); sun.castShadow = true; sun.shadow.mapSize.set(PHONE ? 1024 : 4096, PHONE ? 1024 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 2.5;
 Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 8, bottom: -8, near: 1, far: 45 }); scene.add(hemi, sun, sun.target);
 const spots = [[7.35, 3.4], [7.35, 8.7], [4.6, 10.3], [2.9, 1.9], [1.9, 10.3]].map(([tx, tz]) => {
   const [x, z] = at(tx, tz), l = new THREE.SpotLight('#ffd9ab', 1, 9, 1.28, .9, 1.6); l.position.set(x, H - .04, z); l.target.position.set(x, 0, z);
@@ -371,8 +371,10 @@ composer.addPass(ao); composer.addPass(bloom); composer.addPass(new OutputPass()
 // Full resolution when the view is still, lighter while it moves.
 let moveDpr = 1, sharp = true;
 function resize() {
-  const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio, sharp ? (S.quality === 'high' ? 1.5 : 1.25) : moveDpr);
-  renderer.setPixelRatio(d); renderer.setSize(w, h, false); composer.setPixelRatio(d); composer.setSize(w, h); bloom.setSize(w * d * .5, h * d * .5); mirrorRT.setSize(Math.round(w * d * .4), Math.round(h * d * .4));
+  const w = innerWidth, h = innerHeight, hq = S.quality === 'high', d = Math.min(devicePixelRatio, sharp ? (hq ? 1.5 : PHONE ? 1 : 1.25) : moveDpr);
+  renderer.setPixelRatio(d); renderer.setSize(w, h, false);
+  if (hq) { composer.setPixelRatio(d); composer.setSize(w, h); bloom.setSize(w * d * .5, h * d * .5); mirrorRT.setSize(Math.round(w * d * .4), Math.round(h * d * .4)); } // effect buffers only in high quality
+  else if (mirrorRT.width > 1) { mirrorRT.setSize(1, 1); composer.setSize(2, 2); bloom.setSize(2, 2); }
   camera.aspect = w / h; camera.fov = w / h < 1 ? 76 : 60; camera.updateProjectionMatrix(); wake = performance.now() + 400;
 }
 addEventListener('resize', resize);

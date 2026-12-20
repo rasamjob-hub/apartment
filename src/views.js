@@ -2,6 +2,7 @@
 // Painted on half-cylinders. A ground point d metres away sits at y = eye - R * ALT / d.
 import * as THREE from 'three';
 import { rnd, reseed } from './textures.js';
+import { PHONE, shrink } from './device.js';
 
 const R = 70, ALT = 65, EYE = 1.65, TOP = 110, BOT = -130, W = 4096, HH = 2048, PX = HH / (TOP - BOT), AX = W / Math.PI;
 const rr = (a, b) => a + (b - a) * rnd(), Y = (y) => (TOP - y) * PX, gy = (d, h = 0) => Y(EYE + (R * (h - ALT)) / d), HZ = Y(EYE);
@@ -77,7 +78,8 @@ function paintCity(mood) {
   return c;
 }
 const cache = {};
-const tex = (side, mood) => (cache[side + mood] ||= (() => { const t = new THREE.CanvasTexture(side === 'sea' ? paintSea(mood) : paintCity(mood)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })());
+const tex = (side, mood) => (cache[side + mood] ||= (() => { const c = side === 'sea' ? paintSea(mood) : paintCity(mood), t = new THREE.CanvasTexture(PHONE ? shrink(c, 2) : c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = PHONE ? 1 : 4; return t; })());
+const forget = (mood) => { for (const k of Object.keys(cache)) if (!k.endsWith(mood)) { cache[k].dispose(); delete cache[k]; } }; // keep only the panoramas of the current mood
 
 export function buildViews(scene) {
   const G = new THREE.Group(), mats = {};
@@ -88,5 +90,5 @@ export function buildViews(scene) {
     mats[side] = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }); const m = new THREE.Mesh(g, mats[side]); m.frustumCulled = false; G.add(m);
   }
   scene.add(G);
-  return { group: G, set(mood, k) { for (const s of ['sea', 'city']) { mats[s].map = tex(s, mood); mats[s].color.setScalar(k); mats[s].needsUpdate = true; } }, sky: (mood) => LOOK[mood].sky[0] };
+  return { group: G, set(mood, k) { forget(mood); for (const s of ['sea', 'city']) { mats[s].map = tex(s, mood); mats[s].color.setScalar(k); mats[s].needsUpdate = true; } }, sky: (mood) => LOOK[mood].sky[0] };
 }

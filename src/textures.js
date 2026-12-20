@@ -1,6 +1,7 @@
 // Every texture in the app is painted here on a canvas. No external images.
 import * as THREE from 'three';
 import { STATUE } from './statue.js';
+import { PHONE, shrink } from './device.js';
 
 let seed = 7;
 export const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -11,11 +12,12 @@ function canvas(w, h = w) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   return [c, c.getContext('2d')];
 }
-function tex(c, { size = 1, sizeY = size, srgb = true, repeat = true } = {}) {
+function tex(c, { size = 1, sizeY = size, srgb = true, repeat = true, keep = false } = {}) {
+  if (PHONE && !keep) c = shrink(c, Math.max(c.width, c.height) > 1024 ? 4 : 2); // phones: 2048 -> 512, 1024 -> 512
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / size, 1 / sizeY); }
-  t.anisotropy = 8;
+  t.anisotropy = PHONE ? 2 : 8;
   return t;
 }
 const cache = new Map();
@@ -377,7 +379,7 @@ export const archHalo = () => memo('archhalo', () => { // soft glow round the bi
 });
 const statue = () => memo('statue', () => { // the supplied sunset photo, embedded in the file (no outside links); a warm gradient shows until it decodes
   const S = 1024, [c, g] = canvas(S), gr = g.createLinearGradient(0, 0, 0, S); gr.addColorStop(0, '#f6c488'); gr.addColorStop(.7, '#e8703a'); gr.addColorStop(1, '#6a3550'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
-  const t = tex(c, { repeat: false }), im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, S, S); t.needsUpdate = true; window.dispatchEvent(new Event('art-ready')); }; im.src = STATUE; return t;
+  const t = tex(c, { repeat: false, keep: true }), im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, S, S); t.needsUpdate = true; window.dispatchEvent(new Event('art-ready')); }; im.src = STATUE; return t;
 });
 export const mural = (k) => k === 'raigad' ? raigad() : k === 'statue' ? statue() : memo('mural:' + k, () => {
   const S = 1024, [c, g] = canvas(S), A = ARTS[k], gr = g.createLinearGradient(0, 0, 0, S * 0.6);
