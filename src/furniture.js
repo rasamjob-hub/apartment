@@ -1119,57 +1119,58 @@ P.acCabinet = (k) => { // slatted walnut screen round an outdoor AC unit, topped
 };
 /* ---------- master reading nook (from the owner's reference image): fluted walnut daybed under the window, arched niche library, floating desk ---------- */
 const flutes = (k, x0, x1, y, h, z, mat, step = .045) => { for (let x = x0 + step / 2; x < x1 - .005; x += step) k.box(step * .55, h, .012, mat, x, y, z, { r: .004 }); };
-P.nookDaybed = (k) => { // 2-tier oak reading platform matching reference photo: flush left landing step (1'7½" × 2'7½", 11" high) + raised upper daybed (4'3" × 2'7½") with 3×2 open cubbies flush along front
-  const L = 1.8, D = .8, b = -D / 2, f = D / 2, top = .56, t = .022, O = M.tableWood;
-  const sw = .5, sh = .28, sx0 = -L / 2, ux0 = sx0 + sw, uw = L - sw, ux = ux0 + uw / 2, cd = .3;
-  // 1. Left solid oak landing step (flush with window wall AND flush with cubby front — nothing protrudes past f!)
-  k.box(sw, sh - .028, D, O, sx0 + sw / 2, 0, 0, { swap: true });
-  k.box(sw + .006, .028, D + .006, O, sx0 + sw / 2, sh - .028, 0, { r: .004, swap: true }); // mitred oak step tread
-  // 2. Right raised daybed platform body (x = ux0..L/2) + solid oak step-up riser face rising from the left step
-  k.box(uw, top - .03, D - cd, O, ux, 0, b + (D - cd) / 2, { swap: true }); // closed rear box behind cubbies
-  k.box(t, top - .03, cd, O, ux0 + t / 2, 0, f - cd / 2, { swap: true }); // clean solid oak riser panel facing the left step
-  k.box(uw + .008, .03, D + .008, O, ux, top - .03, 0, { r: .004, swap: true }); // overhanging oak seat slab
-  // 3. Open 3 × 2 oak book cubbies flush along the right front face (right beside the step riser, matching reference photo!)
-  const cw = uw - t, cx0 = ux0 + t, n = 3, bw = cw / n, innerH = top - .03 - t, midY = t + innerH / 2;
-  k.box(cw, t, cd, O, cx0 + cw / 2, 0, f - cd / 2, { swap: true }); // bottom cubby shelf
-  k.box(cw, t, cd, O, cx0 + cw / 2, midY - t / 2, f - cd / 2, { swap: true }); // middle horizontal divider
-  for (let i = 1; i <= n; i++) k.box(t, top - .03, cd, O, cx0 + i * cw / n - t / 2, 0, f - cd / 2); // vertical dividers
-  const bk = [M.books, M.booksDark, M.linen, M.terracotta, M.olive];
-  const rows = [t, midY + t / 2];
-  for (let i = 0; i < n; i++) for (const [r, y] of rows.map((y, r) => [r, y])) {
-    const x0 = cx0 + bw * i + .025;
-    if ((i + r) % 3 === 1) { k.lathe([[0, 0], [.038, 0], [.048, .048], [.028, .105], [.014, .125], [0, .125]], M.ceramic, x0 + bw / 2 - .025, y, f - .14); continue; }
-    let x = x0; for (let j = 0; j < 6; j++) { const w = .024 + rnd() * .016, h = .15 + rnd() * .055; k.box(w, h, .19, bk[(i * 2 + j + r) % bk.length], x + w / 2, y, f - .13); x += w + .003; }
-  }
-  // 4. Plush mattress, back cushions, layered pillows & throw resting ONLY on the raised right daybed (ux0..L/2)
-  k.box(uw - .03, .15, D - .04, M.seat, ux, top, .01, { r: .055 });
-  for (let i = 0; i < 2; i++) k.box(uw / 2 - .04, .34, .15, M.seat, ux0 + uw * (.25 + i * .5), top + .14, b + .11, { r: .07, rx: -.1 });
-  // right-end cushion leaning against the arched niche wall
-  k.box(.14, .34, D - .14, M.seat, L / 2 - .09, top + .14, .02, { r: .065 });
-  const pl = (x, z, w, h, mat, rz, ry = 0) => k.add(pillow(w, h, .15), mat, x, top + .14 + h / 2, z, { rx: -.3, rz, ry });
-  pl(ux0 + .28, b + .34, .42, .4, M.nookPeach, .08, .22);
-  pl(ux0 + .6, b + .38, .36, .34, M.nookSage, -.08, .08);
-  pl(ux0 + .82, b + .34, .4, .38, M.linen, .05, -.1);
-  pl(L / 2 - .24, b + .36, .42, .4, M.seat, -.06, -.35);
-  k.add(drapeOver(.36, .44, .14, .3, .012), M.nookThrow, ux + .14, top + .156, .14, { keepUV: true });
+P.nookDaybed = (k) => { // 2-tier oak reading platform: flush left landing step (1'9¼" × 2'9½", 11" high) + raised daybed (4'1½" × 2'9½") with 3×2 cubbies aligned to the step tread
+  const L = 1.8, D = .85, b = -D / 2, f = D / 2, top = .56, t = .025, O = M.wood;
+  const sw = .54, sh = .28, sx0 = -L / 2, ux0 = sx0 + sw, uw = L - sw, ux = ux0 + uw / 2, cd = .32;
+  // 1. Flush solid oak left step (back flush with window wall, front flush with cubbies, zero overhanging lips)
+  k.box(sw, sh, D, O, sx0 + sw / 2, 0, 0, { r: .004, swap: true });
+  // 2. Right raised daybed carcass, clean step riser at ux0, and flush top oak deck
+  k.box(uw, top - t, D - cd, O, ux, 0, b + (D - cd) / 2, { swap: true });
+  k.box(t, top - t, cd, O, ux0 + t / 2, 0, f - cd / 2, { swap: true }); // riser panel stepping up from left step
+  k.box(t, top - t, cd, O, L / 2 - t / 2, 0, f - cd / 2, { swap: true }); // right end panel against wall
+  k.box(cw_back(uw), top - t, .02, O, ux, 0, f - cd + .01, { swap: true }); // crisp cubby back panel
+  k.box(uw, t, D, O, ux, top - t, 0, { r: .004, swap: true }); // flush oak deck
+  // 3. Open 3 × 2 oak cubbies whose middle shelf sits flush with the step tread (y = sh)
+  const cw = uw - 2 * t, cx0 = ux0 + t, n = 3, bw = cw / n, zc = f - cd / 2;
+  k.box(cw, t, cd, O, ux, 0, zc, { swap: true }); // bottom plinth shelf
+  k.box(cw, t, cd, O, ux, sh - t, zc, { swap: true }); // middle shelf top flush with step top (y = 0.28)
+  for (let i = 1; i < n; i++) k.box(t, top - t, cd, O, cx0 + i * bw, 0, zc); // inner vertical dividers
+  const bk = [M.books, M.booksDark, M.linen, M.clay], rows = [t, sh];
+  // Curated minimalist styling matching reference photo: neat vertical books + small pottery, calm negative space
+  const addBooks = (x, y, count, hBase = .165) => {
+    for (let j = 0; j < count; j++) { const w = .023 + (j % 3) * .006, h = hBase + ((j * 7) % 4) * .014; k.box(w, h, .19, bk[(j + count) % bk.length], x + w / 2, y, f - .15); x += w + .003; }
+  };
+  addBooks(cx0 + .025, rows[0], 6, .17); // bottom-left bay: neat vertical books
+  addBooks(cx0 + bw - .13, rows[1], 3, .14); vase(k, 'bowl', cx0 + .08, rows[1], f - .14, .48, M.ceramic); // top-left
+  k.cyl(.055, .068, .06, M.clay, cx0 + bw * 1.48, rows[0], f - .15, { seg: 20 }); // bottom-middle small bowl
+  addBooks(cx0 + bw * 2 + bw * .45, rows[0], 4, .165); // bottom-right books
+  // 4. Tailored oatmeal mattress, relaxed back/corner cushions, accent pillows & draped fringed throw
+  k.box(uw - .02, .13, D - .03, M.seat, ux, top, .005, { r: .048 });
+  const my = top + .13;
+  // Back cushions leaning softly against window wall & corner pier (kept below sill & arch shelf 1)
+  k.box(.54, .34, .13, M.seat, ux0 + .34, my - .02, b + .09, { r: .065, rx: -.2 });
+  k.box(.54, .34, .13, M.seat, ux0 + .78, my - .02, b + .1, { r: .065, rx: -.2 });
+  k.box(.14, .35, .44, M.seat, L / 2 - .28, my - .02, b + .36, { r: .065, rz: .18 });
+  const pl = (x, z, w, h, mat, rz, ry = 0) => k.add(pillow(w, h, .14), mat, x, my + h / 2 - .02, z, { rx: -.28, rz, ry });
+  pl(ux0 + .24, b + .28, .38, .36, M.accentPillow, .12, .25); // warm rust pillow left
+  pl(ux0 + .46, b + .38, .3, .28, M.olive, -.05, .1); // small olive-sage square pillow front
+  pl(ux0 + .64, b + .31, .34, .32, M.linen, .06, -.08); // warm oatmeal pillow middle
+  pl(L / 2 - .38, b + .42, .34, .32, M.nookThrow, -.08, -.42); // soft camel pillow corner
+  k.add(drapeOver(.38, .44, .13, .26, .012), M.nookThrow, ux + .2, my + .008, .2, { keepUV: true });
 };
-P.archNiche = (k) => { // built-out plaster arch with lit oak shelves and a fluted walnut panel below (built in front of the wall, nothing cut into it)
-  const w = .74, h = 2.5, d = .16, r = .3, y0 = .55, y1 = 2.36, s = new THREE.Shape(), hole = new THREE.Path();
-  s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath();
+function cw_back(uw) { return uw; }
+P.archNiche = (k) => { // built-in full-height limewash plaster arch on the study/desk wall above the daybed, 3 warm oak shelves & trailing greenery
+  const w = .85, h = H, d = .24, r = .3, y0 = .72, y1 = 2.44, s = new THREE.Shape(), hole = new THREE.Path();
+  s.moveTo(-w / 2, y0); s.lineTo(w / 2, y0); s.lineTo(w / 2, h); s.lineTo(-w / 2, h); s.closePath();
   hole.moveTo(-r, y0); hole.lineTo(r, y0); hole.lineTo(r, y1 - r); hole.absarc(0, y1 - r, r, 0, PI, false); hole.closePath(); s.holes.push(hole);
-  k.add(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 36 }), M.archPlaster, 0, 0, 0);
-  k.box(2 * r, y1 - y0, .01, M.archPlaster, 0, y0, .006);
-  k.box(2 * r, .62, .03, M.wood, 0, y0, .13); flutes(k, -r, r, y0 + .01, .6, .15, M.wood, .04); // fluted panel
-  [1.17, 1.52, 1.87].forEach((y, i) => {
-    k.box(2 * r, .028, d - .01, M.tableWood, 0, y, d / 2, { swap: true }).box(2 * r - .04, .006, .01, M.led, 0, y - .006, d - .02).plane(2 * r, .34, M.glowDown, 0, y - .17, .012);
-    if (i === 0) { books(k, -.27, y + .028, .08, 5); k.box(.15, .19, .015, M.tableWood, -.02, y + .028, .05, { rx: -.12 }).box(.11, .15, .004, M.ceramic, -.02, y + .05, .06, { rx: -.12 }); vase(k, 'round', .18, y + .028, .08, .8, M.ceramic); }
-    if (i === 1) { books(k, -.2, y + .028, .08, 3, true, .17); vase(k, 'bowl', .15, y + .028, .08, .7, M.clay); sprig(k, .15, y + .07, .08, .3, 7, M.leaf, .7); }
-    if (i === 2) { vase(k, 'tall', -.18, y + .028, .08, .8, M.ceramic); vase(k, 'round', -.04, y + .028, .08, .55, M.ceramic); trailing(k, .15, y + .028, .08, .62, 9, M.ceramic, .8); }
+  k.add(new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 40 }), M.wall, 0, 0, 0);
+  k.box(w, h, .015, M.wall, 0, 0, .008); // continuous seamless plaster back all the way behind daybed & shelves
+  [1.22, 1.59, 1.96].forEach((y, i) => {
+    k.box(2 * r, .03, d - .02, M.wood, 0, y, d / 2, { swap: true }).box(2 * r - .06, .005, .01, M.led, 0, y - .005, d - .03).plane(2 * r - .02, .32, M.glowDown, 0, y - .16, .02);
+    if (i === 0) { books(k, -.2, y + .03, .1, 4); vase(k, 'round', .14, y + .03, .11, .72, M.clay); vase(k, 'bowl', .01, y + .03, .12, .45, M.ceramic); }
+    if (i === 1) { vase(k, 'round', -.18, y + .03, .11, .52, M.ceramic); books(k, .02, y + .03, .1, 3, true, .15); }
+    if (i === 2) { vase(k, 'tall', -.16, y + .03, .11, .82, M.ceramic); trailing(k, .14, y + .03, .12, .68, 10, M.clay, .85); }
   });
-};
-P.swingSconce = (k) => { // brass swing-arm reading light
-  k.cyl(.035, .035, .015, M.brass, 0, 0, .008, { rx: PI / 2 }).cyl(.007, .007, .16, M.brass, 0, 0, .09, { rx: PI / 2 }).cyl(.007, .007, .2, M.brass, -.1, .0, .17, { rz: PI / 2 });
-  k.lathe([[.014, .06], [.04, .045], [.078, -.045], [.08, -.05], [0, -.05]], M.brass, -.2, -.05, .17).ball(.022, M.bulb, -.2, -.07, .17).plane(.5, .5, M.glowDisc, -.2, -.25, -.002);
 };
 P.romanBlind = (k, v) => { // woven bamboo or cream block-print Roman blind, neatly raised at top of window
   const w = v.w || .9, drop = v.fabric ? .46 : .48, mat = v.fabric ? M.block : M.rattan;
@@ -1177,49 +1178,53 @@ P.romanBlind = (k, v) => { // woven bamboo or cream block-print Roman blind, nea
   for (let i = 0; i < 4; i++) k.box(w, .11, .028, mat, 0, -.05 - (i + 1) * .11, .01 + (i % 2) * .012, { r: .01 });
   if (!v.fabric) for (let y = -.06; y > -.05 - drop; y -= .012) k.box(w - .01, .002, .002, M.twig, 0, y, .032);
 };
-P.studyDesk = (k, v = {}) => { // floating oak desk, rounded end by the niche, one long lit shelf, ceramic lamp
-  const w = v.w || 1.35, d = .5, b = -d / 2, R = .24, s = new THREE.Shape();
-  s.moveTo(w / 2, d / 2); s.lineTo(-w / 2, d / 2); s.lineTo(-w / 2, -d / 2 + R); s.absarc(-w / 2 + R, -d / 2 + R, R, PI, 1.5 * PI, false); s.lineTo(w / 2, -d / 2); s.closePath();
-  k.add(new THREE.ExtrudeGeometry(s, { depth: .045, bevelEnabled: true, bevelThickness: .006, bevelSize: .006, bevelSegments: 2, curveSegments: 24 }), M.tableWood, 0, .74, 0, { rx: -PI / 2 });
-  const y = 1.5; k.box(w + .1, .035, .24, M.tableWood, .05, y, b + .12, { swap: true }).box(w, .006, .012, M.led, .05, y - .006, b + .2).plane(w + .1, .6, M.glowDown, .05, y - .3, b + .002);
-  { const lx = -.38, lz = b + .12; k.cyl(.07, .075, .02, M.brass, lx, .785, lz, { seg: 24 }).tube([[lx, .8, lz], [lx + .02, 1.05, lz + .03], [lx + .13, 1.13, lz + .1]], .007, M.brass, { seg: 16, rs: 8 }); // brass desk lamp
-    k.cyl(.035, .075, .12, M.brass, lx + .15, 1.06, lz + .12, { open: true, rx: .5, seg: 20 }).ball(.025, M.bulb, lx + .15, 1.07, lz + .13); }
-  k.box(.33, .014, .23, M.steel, .12, .785, .02).box(.33, .22, .008, M.black, .12, .8, -.09, { rx: -.28 }).box(.3, .19, .002, M.screen, .12, .815, -.083, { rx: -.28 }); // open laptop
-  k.cyl(.04, .04, .09, M.ceramic, .36, .785, .12, { seg: 18 }).add(new THREE.TorusGeometry(.025, .007, 6, 14), M.ceramic, .405, .83, .12); // mug
-  k.cyl(.035, .035, .06, M.brass, .6, 1.2, b + .02, { rx: PI / 2, seg: 16 }).cyl(.03, .045, .1, M.brass, .6, 1.24, b + .07, { open: true, seg: 18 }).ball(.022, M.bulb, .6, 1.25, b + .08); // brass wall sconce
-  k.cyl(.035, .035, .1, M.ceramic, .45, .785, b + .1); for (let i = 0; i < 5; i++) k.cyl(.003, .003, .13, M.black, .44 + (i % 3) * .01, .79, b + .09 + (i % 2) * .015, { seg: 5, rz: (i - 2) * .06 });
-  k.box(.22, .012, .16, M.books, -.15, .785, .1, { ry: .1 }).cyl(.003, .003, .12, M.brass, -.12, .8, .1, { rz: PI / 2, ry: .5, seg: 6 }); // notebook and pen
-  vase(k, 'round', -.05, y + .035, b + .12, .75, M.ceramic); k.box(.24, .03, .16, M.books, -.05 - .02, y + .035, b + .12); books(k, .3, y + .035, b + .12, 7);
-  k.box(.02, .1, .1, M.ceramic, .55, y + .035, b + .12, { r: .01 });
+P.studyDesk = (k, v = {}) => { // rectangular 2-drawer floating oak desk flush against the daybed, lit shelf, brass lamp & wall sconce
+  const w = v.w || 1.24, d = .5, b = -d / 2, y = 1.54, W = M.wood;
+  // desk carcass + 2 clean push drawers facing room (+z local)
+  k.box(w, .032, d, W, 0, .728, 0, { r: .004, swap: true }).box(w - .01, .105, d - .04, W, 0, .623, -.02, { swap: true });
+  for (const s of [-1, 1]) {
+    k.box(w / 2 - .014, .095, .016, W, s * w / 4, .626, d / 2 - .012, { swap: true });
+    k.box(w / 2 - .02, .005, .008, M.gap, s * w / 4, .722, d / 2 - .008);
+  }
+  // smooth wall alcove + full-width under-lit oak shelf
+  k.box(w, .038, .22, W, 0, y, b + .11, { swap: true }).box(w - .04, .006, .012, M.led, 0, y - .006, b + .18).plane(w, .68, M.glowDown, 0, y - .34, b + .004);
+  // sleek brass task lamp on left end + angled brass wall sconce on right
+  { const lx = -.44, lz = b + .13; k.cyl(.065, .07, .018, M.brass, lx, .76, lz, { seg: 24 }).tube([[lx, .778, lz], [lx + .01, 1.04, lz + .02], [lx + .1, 1.11, lz + .09]], .0065, M.brass, { seg: 16, rs: 8 });
+    k.cyl(.03, .068, .105, M.brass, lx + .12, 1.045, lz + .11, { open: true, rx: .52, seg: 20 }).ball(.022, M.bulb, lx + .12, 1.055, lz + .12); }
+  k.cyl(.03, .03, .015, M.brass, .44, 1.24, b + .008, { rx: PI / 2, seg: 16 }).cyl(.008, .008, .06, M.brass, .44, 1.24, b + .04, { rx: PI / 2, seg: 10 }).cyl(.026, .036, .11, M.brass, .44, 1.22, b + .075, { rx: .55, rz: .25, seg: 18 }).ball(.018, M.bulb, .42, 1.18, b + .09).plane(.45, .45, M.glowDisc, .42, 1.15, b + .004);
+  // laptop, open notebook, mug & pen cup
+  k.box(.33, .014, .23, M.steel, .09, .76, .01).box(.33, .22, .008, M.black, .09, .775, -.1, { rx: -.28 }).box(.3, .19, .002, M.screen, .09, .79, -.093, { rx: -.28 });
+  k.box(.22, .012, .16, M.books, -.2, .76, .09, { ry: .06 }).cyl(.0028, .0028, .12, M.brass, -.18, .774, .09, { rz: PI / 2, ry: .45, seg: 6 });
+  k.cyl(.042, .045, .01, M.ceramic, .34, .76, .11, { seg: 18 }).cyl(.035, .035, .085, M.ceramic, .34, .77, .11, { seg: 18 }).add(new THREE.TorusGeometry(.022, .006, 6, 14), M.ceramic, .38, .81, .11);
+  k.cyl(.034, .034, .095, M.ceramic, .46, .76, b + .12); for (let i = 0; i < 4; i++) k.cyl(.003, .003, .12, M.black, .45 + (i % 2) * .014, .765, b + .11 + (i % 3) * .01, { seg: 5, rz: (i - 1.5) * .07 });
+  // serene shelf styling: stacked books + stoneware on left, vertical books + pot on right
+  k.box(.22, .025, .15, M.books, -.3, y + .038, b + .11).box(.19, .022, .14, M.linen, -.3, y + .063, b + .11); vase(k, 'round', -.11, y + .038, b + .11, .45, M.clay);
+  books(k, .2, y + .038, b + .11, 6); vase(k, 'bowl', .46, y + .038, b + .11, .42, M.ceramic);
 };
-P.acSlat = (k) => { // oak slatted box over the split AC (matches the desk and nook); open underneath and slatted in front so the air still flows
-  const w = 1.1, h = .4, d = .3, M_ = M.tableWood; k.box(w, .02, d, M_, 0, h - .02, -d / 2 + d / 2).box(.02, h, d, M_, -w / 2 + .01, 0, 0).box(.02, h, d, M_, w / 2 - .01, 0, 0);
-  for (let i = 0; i < 8; i++) k.box(w - .04, .026, .02, M_, 0, .02 + i * .046, d / 2 - .01);
+P.acSlat = (k) => { // warm oak slatted ceiling hood concealing the split AC cleanly flush above the desk
+  const w = 1.24, h = .5, d = .33, M_ = M.wood;
+  k.box(w, .022, d, M_, 0, h - .022, 0).box(.024, h, d, M_, -w / 2 + .012, 0, 0).box(.024, h, d, M_, w / 2 - .012, 0, 0);
+  for (let i = 0; i < 7; i++) k.box(w - .04, .024, .034, M_, 0, .015 + i * .066, d / 2 - .017, { swap: true });
+  for (let j = 0; j < 2; j++) k.box(w - .04, .018, .028, M_, 0, 0, d / 2 - .08 - j * .075, { swap: true }); // airy underside louver slats
 };
-P.nookArch = (k) => { // plaster arched frame round the nook (a false-ceiling bulkhead and side fin: gypsum, built in, not structural)
-  const W = 1.86, t = .14, D = .3, Rr = .62, yb = H - .34, s = new THREE.Shape();
-  s.moveTo(-W / 2, 0); s.lineTo(-W / 2 + t, 0); s.lineTo(-W / 2 + t, yb - Rr); s.absarc(-W / 2 + t + Rr, yb - Rr, Rr, PI, PI / 2, true);
-  s.lineTo(W / 2, yb); s.lineTo(W / 2, H); s.lineTo(-W / 2 + .5, H); s.absarc(-W / 2 + .5, H - .5, .5, PI / 2, PI, false); s.closePath();
-  k.add(new THREE.ExtrudeGeometry(s, { depth: D, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 4, curveSegments: 40 }), M.archPlaster, 0, 0, -D / 2);
-  k.box(t - .02, H, .86, M.archPlaster, -W / 2 + t / 2, 0, -D / 2 - .43); // side fin back to the window wall
-};
-P.sideDrape = (k, v) => { // sheer linen panel gathered at one side, on a slim ceiling track, hemming cleanly on the oak step
+P.sideDrape = (k, v) => { // soft beige linen panel gathered cleanly on the left side of the window, hemming gently on the oak step
   if (v.mode === 'none') return;
-  const w = v.w || 1.0, gw = .36, top = H - .03, bot = v.bot ?? .285, nx = 60, ny = 30, g = new THREE.PlaneGeometry(1, 1, nx, ny), p = g.attributes.position, uv = g.attributes.uv;
-  k.box(w + .1, .02, .04, M.porcelain, (w + .1) / 2 - .05 - w / 2, top, 0);
+  const w = v.w || .92, gw = .25, top = H - .02, bot = v.bot ?? .285, nx = 90, ny = 30, g = new THREE.PlaneGeometry(1, 1, nx, ny), p = g.attributes.position, uv = g.attributes.uv;
+  k.box(w + .08, .016, .025, M.porcelain, 0, top, 0);
   for (let i = 0; i < p.count; i++) {
-    const u = p.getX(i) + .5, y = bot + (p.getY(i) + .5) * (top - bot);
-    p.setXYZ(i, -w / 2 + u * gw, y, .03 + Math.sin(u * 2 * PI * 9) * .028); uv.setXY(i, u * gw * 4, y);
+    const u = p.getX(i) + .5, t = p.getY(i) + .5, y = bot + t * (top - bot), ease = 1 - .15 * t;
+    p.setXYZ(i, -w / 2 + u * (gw * (.88 + .12 * (1 - t))), y, .018 + Math.sin(u * PI * 8) * .02 * ease + Math.sin(u * PI * 2.5) * .008);
+    uv.setXY(i, u * gw * 1.5, y);
   }
   g.computeVertexNormals(); k.add(g, M.sheerLinen, 0, 0, 0, { keepUV: true });
 };
-P.swivelChair = (k) => { // upholstered tub swivel chair on a splayed walnut base
+P.swivelChair = (k) => { // upholstered tub swivel chair on a splayed oak base
   k.add(new THREE.CylinderGeometry(.27, .26, .1, 40), M.nookChair, 0, .48, .02);
   k.add(new THREE.LatheGeometry([[.235, 0], [.27, .01], [.295, .12], [.3, .3], [.285, .37], [.255, .38], [.24, .34], [.235, 0]].map((q) => new THREE.Vector2(...q)), 40, PI - 1.95, 3.9), M.nookChair, 0, .45, .02);
-  k.cyl(.05, .06, .07, M.tableWood, 0, .36, .02, { seg: 20 });
+  k.cyl(.05, .06, .07, M.wood, 0, .36, .02, { seg: 20 });
   const a = .62, len = .43, my = .2, off = .16;
-  k.cyl(.02, .016, len, M.tableWood, off, my - len / 2, .02, { rz: a, seg: 12 }).cyl(.02, .016, len, M.tableWood, -off, my - len / 2, .02, { rz: -a, seg: 12 });
-  k.cyl(.02, .016, len, M.tableWood, 0, my - len / 2, .02 + off, { rx: -a, seg: 12 }).cyl(.02, .016, len, M.tableWood, 0, my - len / 2, .02 - off, { rx: a, seg: 12 });
+  k.cyl(.02, .016, len, M.wood, off, my - len / 2, .02, { rz: a, seg: 12 }).cyl(.02, .016, len, M.wood, -off, my - len / 2, .02, { rz: -a, seg: 12 });
+  k.cyl(.02, .016, len, M.wood, 0, my - len / 2, .02 + off, { rx: -a, seg: 12 }).cyl(.02, .016, len, M.wood, 0, my - len / 2, .02 - off, { rx: a, seg: 12 });
 };
 P.splitAC = (k) => { // wall-mounted split-system indoor unit, set high so air sweeps across the room
   k.box(.9, .29, .2, M.porcelain, 0, 0, .1, { r: .035 }).box(.82, .02, .06, M.black, 0, .028, .19).box(.78, .035, .04, M.porcelain, 0, .01, .2, { r: .012 }).box(.025, .008, .004, M.led, .34, .2, .2005).box(.88, .004, .004, M.gap, 0, .225, .192);
@@ -1486,23 +1491,21 @@ const LIST = [
   ['bedM', 'Master bed', 'bedMaster', 1.41, 1.71, R, 1.95, 2.25, { slots: ['bedding', 'bedBase', 'throw', 'cushion'] }],
   ['nsM1', 'Nightstand (window)', 'nightstand', 0.445, 0.48, R, .48, .42, { slots: ['wood'], v: { float: 1 } }],
   ['nsM2', 'Nightstand (door)', 'nightstand', 0.445, 2.94, R, .48, .42, { slots: ['wood'], v: { v: 1, float: 1 } }],
-  ['nookArch', 'Arched plaster frame', 'nookArch', 4.38, 1.06, 0, 1.86, .3, { fixed: 1, nocol: 1, slots: ['archPlaster'] }],
-  ['nookSh', 'Arched niche library', 'archNiche', 4.9, 0.28, 0, .74, .16, { fixed: 1, nocol: 1, slots: ['wood', 'tableWood', 'archPlaster'] }],
-  ['nookLamp', 'Brass reading light', 'swingSconce', 4.56, 0.36, 0, .2, .2, { fixed: 1, nocol: 1, y: 1.45 }],
-  ['blindM', 'Bamboo roman blind', 'romanBlind', 4.07, 0.24, 0, .9, .06, { fixed: 1, nocol: 1, y: 2.32, slots: ['rattan'], v: { w: .88 } }],
-  ['acCover', 'Slatted AC cover', 'acSlat', 5.15, 1.85, L, 1.1, .3, { fixed: 1, nocol: 1, y: 2.3, slots: ['wood'] }],
-  ['acM', 'Split AC (master)', 'splitAC', 5.295, 1.85, L, .9, .2, { fixed: 1, nocol: 1, y: 2.36 }],
+  ['nookSh', 'Arched niche library', 'archNiche', 5.3, .625, L, .85, .24, { fixed: 1, nocol: 1, slots: ['wood', 'wall'] }],
+  ['blindM', 'Bamboo roman blind', 'romanBlind', 4.075, .23, 0, .88, .06, { fixed: 1, nocol: 1, y: 2.34, slots: ['rattan'], v: { w: .88 } }],
+  ['acCover', 'Slatted AC cover', 'acSlat', 5.135, 1.67, L, 1.24, .33, { fixed: 1, nocol: 1, y: 2.3, slots: ['wood'] }],
+  ['acM', 'Split AC (master)', 'splitAC', 5.295, 1.67, L, .9, .2, { fixed: 1, nocol: 1, y: 2.38 }],
   ['acG', 'Split AC (guest)', 'splitAC', 3.02, 10.2, L, .9, .2, { fixed: 1, nocol: 1, y: 2.3 }],
   ['acL', 'Split AC (living)', 'splitAC', 5.52, 3.36, R, .9, .2, { fixed: 1, nocol: 1, y: 2.25 }],
   ['acD', 'Split AC (dining)', 'splitAC', 5.52, 7.15, R, .9, .2, { fixed: 1, nocol: 1, y: 2.4 }],
-  ['desk', 'Study desk', 'studyDesk', 5.05, 1.85, L, 1.35, .5, { fixed: 1, slots: ['tableWood'] }],
-  ['deskChair', 'Swivel study chair', 'swivelChair', 4.66, 1.85, R, .6, .6, { slots: ['nookChair', 'tableWood'], round: 1 }],
-  ['rugN', 'Nook rug', 'nookRug', 4.35, 1.75, 0, 1.6, 1.3, { flat: 1, slots: ['nookRug'], v: { w: 1.6, d: 1.3 } }],
+  ['desk', 'Study desk', 'studyDesk', 5.05, 1.67, L, 1.24, .5, { fixed: 1, slots: ['wood'], v: { w: 1.24 } }],
+  ['deskChair', 'Swivel study chair', 'swivelChair', 4.64, 1.67, R + 12, .6, .6, { slots: ['nookChair', 'wood'], round: 1 }],
+  ['rugN', 'Nook rug', 'nookRug', 4.42, 1.68, 0, 1.5, 1.24, { flat: 1, slots: ['nookRug'], v: { w: 1.5, d: 1.24 } }],
   ['mirror', 'Full-length mirror', 'mirror', 3.07, 0.225, 0, .82, .05, { fixed: 1 }],
   ['ward', 'Master wardrobe', 'wardrobe', 2.97, 3.557, 180, 3.08, .6, { sx: .915, fixed: 1, slots: ['wood'] }],
   ['curtM1', 'Master curtains', 'curtains', 1.55, 0.31, 0, 2.5, .1, { fixed: 1, nocol: 1, curtain: 1, v: { w: 2.3 } }],
-  ['curtM2', 'Sheer linen curtain', 'sideDrape', 4.13, .25, 0, 1.0, .1, { fixed: 1, nocol: 1, curtain: 1, slots: ['sheerLinen'], v: { w: 1.0 } }],
-  ['seat', 'Window daybed', 'nookDaybed', 4.4, 0.6, 0, 1.8, .8, { fixed: 1, slots: ['seat', 'olive', 'wood', 'throw', 'accentPillow'] }],
+  ['curtM2', 'Sheer linen curtain', 'sideDrape', 3.92, .285, 0, .92, .08, { fixed: 1, nocol: 1, curtain: 1, slots: ['sheerLinen'], v: { w: .92 } }],
+  ['seat', 'Window daybed', 'nookDaybed', 4.4, .625, 0, 1.8, .85, { fixed: 1, slots: ['seat', 'olive', 'wood', 'nookThrow', 'accentPillow'] }],
   ['rugG', 'Guest rug', 'juteRug', 1.4, 9.25, 0, 2.0, 2.1, { flat: 1, slots: ['jute'], v: { w: 2.0, d: 2.1 } }],
   ['bedG', 'Platform daybed', 'sofaBed', 1.25, 10.465, 180, 2.1, 1.02, { fixed: 1, slots: ['cushion2', 'bedding', 'bedBase', 'nookSage', 'archPlaster'], v: { state: 'sofa' } }],
   ['halo', 'Halo wall light', 'halo', 0.202, 10.2, R, .8, .05, { fixed: 1, nocol: 1, y: 1.72 }],
@@ -1564,7 +1567,7 @@ if (PLAN_B) {
   set('tv', 8.04, 4.45, L);
   set('acL', 5.52, 4.52, R, null, null, { y: 2.35 });
   set('mirrorE', 5.535, 7.32, R);
-  set('desk', 5.05, 1.62, L, 1.2, .5, { v: { w: 1.2 } });
+  set('desk', 5.05, 1.67, L, 1.24, .5, { v: { w: 1.24 } });
   set('fridge', 3.95, 7.715, 0, .92, .64, { sx: 1, type: 'fridgeWide' }); LIST.find((e) => e[0] === 'fridge')[2] = 'fridgeWide';
   LIST.find((e) => e[0] === 'laundry')[1] = 'Stacked washer-dryer + basin';
   ['display', 'gal1', 'gal2', 'gal3', 'gl1', 'gl2', 'gl3'].forEach(drop); // the dead-end corridor behind the sofa becomes the master bath
@@ -1579,7 +1582,7 @@ if (PLAN_B) {
     ['hooksWI', 'Peg rail', 'hookRail', 1.41, 4.35, L, .62, .1, { fixed: 1, nocol: 1 }]);
   LIST.push(['doorWIC', 'Walk-in pocket door', 'pocketDoor', 1.08, 3.272, 0, .94, .04, { fixed: 1, nocol: 1, slots: ['wood'], v: { w: .94 } }]);
   LIST.push(['wcP', 'Powder room WC', 'wc', 4.285, 7.1, R, .38, .54, { fixed: 1, v: { plate: 'brass' } }]);
-  set('acM', 5.295, 1.62, L); set('acCover', 5.15, 1.62, L); set('deskChair', 4.7, 1.85, R);
+  set('acM', 5.295, 1.67, L); set('acCover', 5.135, 1.67, L); set('deskChair', 4.64, 1.67, R + 12);
   LIST.push(['mediaB', 'Fluted TV wall', 'mediaWall', 8.263, 4.45, L, 2.4, .05, { fixed: 1, nocol: 1, slots: ['wood'], v: { w: 2.4 } }],
     ['consoleE', 'Entrance console + art', 'console', 5.715, 6.21, R, 1.0, .3, { sz: .85, fixed: 1, slots: ['wood'], v: { len: 1.0 } }],
     ['jhula', 'Wooden jhula (swing)', 'jhula', 6.89, 1.88, 180, 1.0, .55, { slots: ['wood', 'seat', 'throw'] }]);
