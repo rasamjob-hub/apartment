@@ -22,15 +22,7 @@ const $ = (s) => document.querySelector(s), view = $('#view');
 const EYE = 1.65, RAD = .18;
 
 /* ---------- state ---------- */
-{ // switch between the two floor plans (each is its own page on GitHub Pages, or ?plan=b on localhost dev server)
-  const nav = document.getElementById('plans'), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  if (nav && (local || /\.github\.io$/.test(location.hostname))) {
-    const hrefA = local ? '/' : (PLAN_B ? '../' : './'), hrefB = local ? '/?plan=b' : (PLAN_B ? './' : 'plan-b/');
-    nav.innerHTML = `<a href="${hrefA}"${PLAN_B ? '' : ' aria-current="page"'} title="Master entered from the entrance hall">Plan A</a><a href="${hrefB}"${PLAN_B ? ' aria-current="page"' : ''} title="Master entered through the builder's doorway">Plan B</a>`;
-    nav.hidden = false;
-  }
-}
-const KEY = PLAN_B ? 'apartment-walkthrough-planb-v1' : 'apartment-walkthrough-v1'; // each plan keeps its own saved design
+const KEY = PLAN_B ? 'apartment-walkthrough-planb-v1' : 'apartment-walkthrough-v1'; // key kept from when this was Plan B, so saved designs survive
 const fresh = () => { const { name, note, ...s } = STYLES.warm; return { style: 'warm', mood: 'day', quality: PHONE || LITE ? 'fast' : 'high', ...s, ...DEFAULT_DECOR, items: {}, added: [], layout: 4 }; };
 let S = fresh();
 try {
@@ -340,7 +332,7 @@ function moveItem(it, x, z, r = it.group.rotation.y) {
 const fpBox = Object.assign(document.createElement('div'), { id: 'fp', hidden: true }); document.body.append(fpBox);
 function floorPlan(show = true) {
   if (!show) { fpBox.hidden = true; return; }
-  const svg = floorPlanSVG({ walls: arch.colliders, doors: arch.doors, items }), name = `floor-plan-${PLAN_B ? 'b' : 'a'}.png`;
+  const svg = floorPlanSVG({ walls: arch.colliders, doors: arch.doors, items }), name = 'floor-plan.png';
   const bar = document.createElement('div'); bar.className = 'fpbar';
   const png = Object.assign(document.createElement('button'), { textContent: 'Download PNG', onclick: () => {
     const img = new Image(), url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
