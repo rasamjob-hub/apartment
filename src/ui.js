@@ -49,7 +49,7 @@ export function createUI(app) {
       h('Sofa cushions'), colours(PAL.fabric, S.cushion, (cushion) => app.set({ cushion })),
       h('Living rug'), seg([['oval', 'Oval'], ['round', 'Round'], ['rect', 'Rectangle']], S.rugShape, (rugShape) => app.set({ rugShape })), el('div', { className: 'row' }), colours(PAL.fabric, S.rug, (rug) => app.set({ rug })),
       h('Artwork', T.ARTS[S.art].name), el('div', { className: 'sw big' }, ...Object.entries(T.ARTS).map(([k, a]) => el('button', { style: `background-image:${thumb('m' + k, T.mural(k))}`, 'aria-pressed': k === S.art, onclick: () => app.set({ art: k }) }, el('span', {}, a.name)))),
-      h('Entrance tower'), seg([[true, 'Aquarium'], [false, 'Dry bar']], S.aquarium, (aquarium) => app.set({ aquarium })),
+      h('Entrance partition'), seg([[true, 'Aquarium'], [false, 'Open shelves']], S.aquarium, (aquarium) => app.set({ aquarium })),
       h('Dining table', T.WOODS[S.tableWood].name), woods(S.tableWood, (tableWood) => app.set({ tableWood })), h('Dining chairs'), colours(PAL.fabric, S.chair, (chair) => app.set({ chair })),
       h('Curtains'), seg([['sheer', 'Sheer'], ['drapes', 'Linen drapes'], ['none', 'None']], S.curtains, (curtains) => app.set({ curtains })),
       ...tapControls(S),

@@ -131,15 +131,16 @@ function lantern(k, x, z, s = 1) {
 
 /* ---------- catalogue ---------- */
 const P = {};
-P.feature = (k) => { // walnut wall with circular recess
-  const s = new THREE.Shape([[-1.81, 0], [1.81, 0], [1.81, H], [-1.81, H]].map((p) => new THREE.Vector2(...p))), hole = new THREE.Path();
+P.feature = (k, v = {}) => { // walnut wall with circular recess
+  const hw = (v.w || 3.62) / 2, gx = Math.min(1.12, hw - .45);
+  const s = new THREE.Shape([[-hw, 0], [hw, 0], [hw, H], [-hw, H]].map((p) => new THREE.Vector2(...p))), hole = new THREE.Path();
   hole.absarc(0, 1.62, .88, 0, PI * 2, true); s.holes.push(hole);
   k.add(new THREE.ExtrudeGeometry(s, { depth: .09, bevelEnabled: false, curveSegments: 72 }), M.wood, 0, 0, -.06);
   k.add(new THREE.CircleGeometry(.9, 64), M.mural, 0, 1.62, -.045, { keepUV: true });
   k.add(new THREE.TorusGeometry(.885, .016, 10, 90), M.wood, 0, 1.62, .03);
   k.add(new THREE.TorusGeometry(.87, .006, 6, 90), M.led, 0, 1.62, -.03);
-  for (const x of [-1.12, 1.12]) k.box(.006, H, .004, M.gap, x, 0, .031);
-  for (const x of [-1.05, 1.19]) k.box(.022, .8, .006, M.gap, x, .6, .031);
+  for (const x of [-gx, gx]) k.box(.006, H, .004, M.gap, x, 0, .031);
+  for (const x of [-gx + .07, gx + .07]) k.box(.022, .8, .006, M.gap, x, .6, .031);
   k.tube([[.36, .76, .02], [.28, 1, .05], [.12, 1.22, .04], [.1, 1.45, .05], [-.03, 1.68, .03]], .008, M.twig).tube([[.28, 1, .05], [.36, 1.2, .05], [.34, 1.4, .06]], .005, M.twig)
     .tube([[.12, 1.22, .04], [-.06, 1.34, .06], [-.12, 1.5, .05]], .005, M.twig).tube([[.1, 1.45, .05], [.2, 1.56, .04]], .004, M.twig);
 };
@@ -215,6 +216,31 @@ P.niche = (k) => { // curved column sweeping into lit shelves
   [.03, .56, 1.02, 1.48, 1.94, 2.4, H - .025].forEach((y, i) => { k.box(w - .03, .025, .28, M.bathOak, x, y, 0, { swap: true }); if (i) k.box(w - .08, .006, .01, M.led, x, y - .007, -.1).plane(w - .04, .42, M.glowDown, x, y - .22, -.129); });
   k.box(w - .03, .5, .02, M.linen, x, .055, .13); books(k, x - .09, .585, 0, 3, true, .22); k.ball(.042, M.gloss, x - .09, .705, 0); books(k, x - .18, 1.045, 0, 5); books(k, x + .1, 1.045, 0, 2, true, .16);
   vase(k, 'bowl', x, 1.505, 0, .95, M.bisque); trailing(k, x, 2.1, .04, .5, 9, M.glazeGreen, 1); vase(k, 'tall', x - .05, 2.425, 0, .95, M.clay);
+};
+P.tankWall = (k, v) => { // see-through partition: fluted base with storage, aquarium at eye height, open display frame to the ceiling. +z = dining, -z = entrance
+  const w = v.w || 1.2, d = .36, top = .84, tk = .6, y1 = top + .03 + tk; // tank from y .87 to 1.47
+  k.box(w - .04, .06, d - .06, M.black, 0, 0, 0).box(w, top - .06, d - .04, M.wood, 0, .06, 0);
+  fronts(k, -w / 2 + .01, .07, [(w - .02) / 3, (w - .02) / 3, (w - .02) / 3], [top - .08], -d / 2 + .012, M.cabinet); // cupboards on the entrance side, clear of the dining bench
+  for (const i of [-1, 0, 1]) k.box(.09, .012, .012, M.brass, i * (w - .02) / 3, top - .06, -d / 2 - .004);
+  for (let i = 0, n = Math.round(w / .034); i < n; i++) k.cyl(.0145, .0145, top - .07, M.wood, -w / 2 + (i + .5) * w / n, .06, d / 2 - .02, { seg: 10 }); // fluted face towards the dining table
+  for (let i = 0; i < 10; i++) k.cyl(.0145, .0145, top - .07, M.wood, -w / 2 + .004, .06, (i - 4.5) * .033, { seg: 10 }); // fluted free end
+  k.box(w + .03, .03, d + .02, M.wood, 0, top, 0, { r: .008, swap: true });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box(.022, H - top - .03, .022, M.black, sx * (w / 2 - .011), top + .03, sz * (d / 2 - .03));
+  const sh = (y) => k.box(w, .026, d - .03, M.wood, 0, y, 0, { swap: true });
+  if (v.aquarium !== false) {
+    k.box(w - .03, .012, d - .05, M.black, 0, top + .03, 0).box(w - .05, .045, d - .08, M.ceramic, 0, top + .042, 0);
+    for (const s of [-1, 1]) k.box(w - .03, tk - .06, .006, M.water, 0, top + .04, s * (d / 2 - .032)).box(.006, tk - .06, d - .07, M.water, s * (w / 2 - .024), top + .04, 0);
+    k.box(w - .06, tk - .11, .1, M.tankWater, 0, top + .085, 0);
+    for (let i = 0; i < 44; i++) { const x = (rnd() < .5 ? -1 : 1) * rr(.1, w / 2 - .08), h = rr(.12, .4); k.add(leafGeo(h, .032, rr(-.4, .4) || .1, 4), M.leaf, x, top + .08, rr(-.09, .09), { ry: rnd() * 6 }); }
+    for (let i = 0; i < 8; i++) k.ball(rr(.03, .06), M.clay, rr(-w / 2 + .12, w / 2 - .12), top + .09, rr(-.06, .06), { s: [1.2, .8, 1], seg: 10 });
+    k.box(w, .05, d - .03, M.black, 0, y1 - .02, 0).box(w - .1, .008, .1, M.led, 0, y1 - .03, 0);
+    for (const s of [-1, 1]) k.plane(w + .5, 1.1, M.glowTank, 0, top + .32, s * (d / 2 + .012), { ry: s > 0 ? 0 : PI });
+  } else { sh(y1 - .02); vase(k, 'round', -.3, top + .03, 0, 1.2, M.bisque); books(k, .25, top + .03, 0, 3, true, .24); }
+  const s1 = y1 + .03, s2 = 2.03; sh(s1); sh(s2); k.box(w, .03, d - .03, M.wood, 0, H - .03, 0, { swap: true });
+  k.box(w - .08, .006, .012, M.led, 0, s2 - .008, 0).box(w - .08, .006, .012, M.led, 0, H - .038, 0);
+  for (let i = 0; i < 3; i++) k.cyl(.032, .032, .17, M.amberGlass, w / 2 - .14 - i * .085, s1 + .026, 0, { seg: 18 }).cyl(.011, .014, .07, M.black, w / 2 - .14 - i * .085, s1 + .196, 0, { seg: 12 });
+  vase(k, 'tall', -.02, s1 + .026, 0, .8, M.clay); vase(k, 'bowl', -.34, s1 + .026, 0, .8, M.glazeGreen);
+  vase(k, 'round', .3, s2 + .026, 0, .95, M.bisque); vase(k, 'slim', .1, s2 + .026, 0, .9); trailing(k, -w / 2 + .2, s2 + .026, 0, .42, 8, M.ceramic, .9);
 };
 P.unit = (k, v) => { // bar + aquarium tower
   const w = .96, d = .46;
@@ -1557,15 +1583,17 @@ if (!PLAN_B) { // Plan A: matching overhead cane loft above master bath door so 
 if (PLAN_B) {
   const set = (id, x, z, deg, w, d, o) => { const r = LIST.find((e) => e[0] === id); r.splice(3, 5, x, z, deg ?? r[5], w ?? r[6], d ?? r[7]); if (o) r[8] = { ...r[8], ...o, v: { ...r[8].v, ...o.v } }; };
   const drop = (id) => { const i = LIST.findIndex((e) => e[0] === id); if (i >= 0) LIST.splice(i, 1); };
-  ['feature', 'scL', 'armchair', 'swing', 'fur', 'pillowsW', 'lanternsW', 'hangW', 'nook', 'rope', 'globes', 'flowersE', 'basketE', 'hangE', 'lanternsE'].forEach(drop);
+  ['scL', 'armchair', 'swing', 'fur', 'pillowsW', 'lanternsW', 'hangW', 'nook', 'rope', 'globes', 'flowersE', 'basketE', 'hangE', 'lanternsE'].forEach(drop);
   set('ward', 2.727, 3.557, 180, 2.57, .6, { v: { n: 5 } }); // one module less: the master bath door sits beside it
   set('linenWall', 5.522, 3.87, R, 5.1, .04, { v: { door: [B_DOOR.z0, B_DOOR.z1], end: 6.75, mould: [3.42, 5.62, 3], glow: 4.52 } });
-  set('sofa', 6.03, 4.52, R, 2.2, .98, { v: { w: 2.2 } });
-  set('coffee', 6.98, 4.52, 0, .6, .6, { v: { r: .3 } });
-  set('rug', 6.88, 4.52, 0);
-  set('unit', 8.023, 2.74, L); // tucked beside fluted TV wall so centered jhula swings freely with wide clearance
-  set('tv', 8.04, 4.45, L);
-  set('acL', 5.52, 4.52, R, null, null, { y: 2.35 });
+  set('feature', 8.203, 4.05, L, 3.26, .12, { v: { w: 3.26 } }); // Japandi walnut feature wall centered behind the larger sofa
+  set('sofa', 7.653, 4.05, L, 3.2, .98, { v: { w: 3.2 } }); // 10'6" sofa on exterior wall, clear of jhula and front door
+  set('coffee', 6.52, 4.05, 0, .6, .6, { v: { r: .3 } }); // 2 ft table: about a foot clear to the sofa and to the TV shelf
+  set('rug', 6.63, 4.05, 0);
+  set('tv', 5.735, 4.5, R); // TV + floating console on the linen-panelled door wall (no wood added)
+  { const u = LIST.find((e) => e[0] === 'unit'); u[1] = 'Aquarium partition'; u[2] = 'tankWall'; }
+  set('unit', 7.655, 7.0, 0, 1.2, .36, { sx: 1, slots: ['cabinet', 'wood'], v: { w: 1.2 } }); // between the front door and the dining table, fixed to the front-door wall; 1.5 m walkway past its free end
+  set('acL', 5.52, 4.5, R, null, null, { y: 2.35 });
   set('mirrorE', 5.535, 7.32, R);
   set('desk', 5.05, 1.67, L, 1.24, .5, { v: { w: 1.24 } });
   set('fridge', 3.95, 7.715, 0, .92, .64, { sx: 1, type: 'fridgeWide' }); LIST.find((e) => e[0] === 'fridge')[2] = 'fridgeWide';
@@ -1583,9 +1611,8 @@ if (PLAN_B) {
   LIST.push(['doorWIC', 'Walk-in pocket door', 'pocketDoor', 1.08, 3.272, 0, .94, .04, { fixed: 1, nocol: 1, slots: ['wood'], v: { w: .94 } }]);
   LIST.push(['wcP', 'Powder room WC', 'wc', 4.285, 7.1, R, .38, .54, { fixed: 1, v: { plate: 'brass' } }]);
   set('acM', 5.295, 1.67, L); set('acCover', 5.135, 1.67, L); set('deskChair', 4.64, 1.67, R + 12);
-  LIST.push(['mediaB', 'Fluted TV wall', 'mediaWall', 8.263, 4.45, L, 2.4, .05, { fixed: 1, nocol: 1, slots: ['wood'], v: { w: 2.4 } }],
-    ['consoleE', 'Entrance console + art', 'console', 5.715, 6.21, R, 1.0, .3, { sz: .85, fixed: 1, slots: ['wood'], v: { len: 1.0 } }],
-    ['jhula', 'Wooden jhula (swing)', 'jhula', 6.89, 1.88, 180, 1.0, .55, { slots: ['wood', 'seat', 'throw'] }]);
+  LIST.push(['consoleE', 'Entrance console + art', 'console', 5.715, 6.21, R, 1.0, .3, { sz: .85, fixed: 1, slots: ['wood'], v: { len: 1.0 } }]);
+  LIST.push(['jhula', 'Wooden jhula (swing)', 'jhula', 6.89, 1.88, 180, 1.0, .55, { slots: ['wood', 'seat', 'throw'] }]);
   set('fairyW', 8.258, .3, L, 1.14, .04, { v: { w: 1.12, drop: .7 } });
   for (const [s, zw, zp, rot] of [['W', .9075, -.33, 180], ['E', 10.2675, 11.505, 0]]) { // sea (west) and city (east) balconies, the second mirrored
     const f = rot ? -1 : 1, zb = zw + f * .275, zr = zp - f * .15; // f points from the living-room wall towards the railing
@@ -1619,15 +1646,15 @@ export function rebuild(it) { // (re)build the meshes for one item from its vari
   if (it.type === 'doorPortal') { const l = new Kit(); safetyLeaf(l, -.5, 0, 1.0, 2.17, true, -1); const g = l.done(); g.position.set(1.115, 0, .125); g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.slide = (t) => { g.rotation.y = 1.45 * t; }; } // the dummy door is the shoe cabinet's leaf, hinged on its outer edge
   if (it.type === 'caneDoor') { const w = it.v.w || 1.39, lw = w / 2 + .01; for (const [x, z] of [[-w / 4, .262], [w / 4, .3]]) { const g = slideLeaf(lw); g.position.set(x, 0, z); g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.leaf = g; } it.slide = (t) => { it.leaf.position.x = w / 4 - (w / 2 - .02) * t; }; } // the leaf on the open side slides over the other
   if (it.type === 'swing' || it.type === 'jhula') { const g = it.type === 'jhula' ? jhulaParts() : swingParts(); g.position.y = H; g.traverse((o) => { o.userData.item = it; }); it.body.add(g); it.sway = g; }
-  if (it.type === 'unit' && it.v.aquarium !== false) {
+  if ((it.type === 'unit' || it.type === 'tankWall') && it.v.aquarium !== false) {
     it.fish = Array.from({ length: 9 }, (_, i) => {
       const f = new Kit(), m = i % 3 ? M.fish : M.fish2; f.ball(.02, m, 0, 0, 0, { s: [1.5, .8, .45], seg: 12 }).add(new THREE.ConeGeometry(.016, .026, 4), m, -.036, 0, 0, { rz: -PI / 2 });
-      const g = f.done(); g.traverse((o) => { o.castShadow = false; o.userData.item = it; }); it.body.add(g); return { g, i, r: rr(.16, .36), y: rr(1.12, 1.48), s: rr(.25, .55), p: rnd() * 6 };
+      const g = f.done(); g.traverse((o) => { o.castShadow = false; o.userData.item = it; }); it.body.add(g); return { g, i, r: rr(.16, it.type === 'tankWall' ? .46 : .36), y: it.type === 'tankWall' ? rr(1.0, 1.34) : rr(1.12, 1.48), z: it.type === 'tankWall' ? 0 : .03, s: rr(.25, .55), p: rnd() * 6 };
     });
   }
 }
 export const sway = (items, t) => { for (const i of items) if (i.sway && i.body.visible) { i.sway.rotation.x = Math.sin(t * 1.25) * .035; i.sway.rotation.y = i.type === 'jhula' ? 0 : Math.sin(t * .42) * .07; } };
-export const swim = (it, t) => it.fish?.forEach((f) => { const a = t * f.s + f.p; f.g.position.set(Math.cos(a) * f.r, f.y + Math.sin(a * 1.7) * .03, .03 + Math.sin(a) * .1); f.g.rotation.y = -a - PI / 2; });
+export const swim = (it, t) => it.fish?.forEach((f) => { const a = t * f.s + f.p; f.g.position.set(Math.cos(a) * f.r, f.y + Math.sin(a * 1.7) * .03, f.z + Math.sin(a) * .1); f.g.rotation.y = -a - PI / 2; });
 
 export function makeItem(scene, def, x, z, r) {
   const it = { ...def, v: { ...(def.v || {}) }, slots: def.slots || [], home: { x, z, r, y: def.y || 0 }, over: {}, group: new THREE.Group() };

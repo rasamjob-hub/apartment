@@ -83,6 +83,7 @@ soft('smokeGlass', { color: '#4b3a2c', opacity: 0.34, roughness: 0.06, metalness
 soft('amberGlass', { color: '#e8c79a', opacity: 0.5, roughness: 0.1, emissive: '#ffb765', emissiveIntensity: 0.2 });
 soft('flute', { map: T.flutes(), opacity: 0.85, roughness: 0.2 });
 soft('sheer', { color: '#fffaf0', opacity: 0.52, roughness: 1, side: THREE.DoubleSide, emissive: '#fff3dd', emissiveIntensity: 0.12 });
+soft('tankWater', { color: '#3f97bd', opacity: 0.3, roughness: 0.2, emissive: '#1f7fa8', emissiveIntensity: .35 });
 soft('water', { color: '#8fd0ee', opacity: 0.12, roughness: 0.05 });
 std('sheerLinen', { color: '#d9c7a6', map: T.fabric('linen'), roughness: 1, side: THREE.DoubleSide, emissive: '#c9a877', emissiveIntensity: .12 }, 'fabric'); std('caneLamp', { map: T.cane(), emissive: '#ffb35c', emissiveMap: T.cane(), emissiveIntensity: .5, side: THREE.DoubleSide, roughness: .8 }); M.caneLamp.userData.lamp = .5; M.caneLamp.userData.noShadow = true; std('rope2', { color: '#cbb083', roughness: 1 });
 // light sources: intensity is driven by the lighting mood
