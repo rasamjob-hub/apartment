@@ -81,7 +81,7 @@ export function floorPlanSVG({ walls, doors, items }) {
 <defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#f0eeea"/><line x1="0" y1="0" x2="0" y2="10" stroke="#c9c3ba" stroke-width="2"/></pattern>
 <style>text{font-family:Inter,-apple-system,Helvetica,Arial,sans-serif;text-anchor:middle;dominant-baseline:middle}.r{font-size:12.5px;font-weight:700;fill:#3b322b;letter-spacing:.4px}.s{font-size:11px;fill:#7d6a58}.d{font-size:12px;fill:#6d5c4c}.f{font-size:9.5px;fill:#7d6a58}.dm{font-size:11.5px;fill:#a0522d;font-weight:600}.dl{stroke:#a0522d;stroke-width:1}.dt{stroke:#a0522d;stroke-width:1.4}.l{text-anchor:start}</style></defs>
 <rect width="100%" height="100%" fill="#fbf8f3"/>
-<text class="l" x="${PADL - 20}" y="44" style="font-size:24px;font-weight:700;fill:#2f2a26">Plan ${PLAN_B ? 'B' : 'A'} — 21st-floor apartment (flats 01 + 02 combined)</text>
+<text class="l" x="${PADL - 20}" y="44" style="font-size:24px;font-weight:700;fill:#2f2a26">21st-floor apartment (flats 01 + 02 combined)</text>
 <text class="l" x="${PADL - 20}" y="74" style="font-size:13px;fill:#6d5c4c">Clear inside sizes in feet and inches, length × width. Walls from the builder's brochure; furniture as placed in the 3D model now. Check all sizes on site.</text>
 ${g.join('\n')}
 <g transform="translate(${W - 95},${PADT + 70})"><circle r="30" fill="none" stroke="#2f2a26"/><path d="M0 -26 L9 8 L0 2 L-9 8Z" fill="#2f2a26"/><text y="-40" style="font-weight:700;font-size:15px">N</text></g>
