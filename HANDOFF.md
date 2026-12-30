@@ -24,7 +24,9 @@ The "Floor plan" button (top bar) draws a dimensioned 2D plan from the live mode
 - Master wardrobe & bath/walk-in doors (both plans): Plan B walk-in pocket door (`doorWIC`), Plan A master bath door (`mbath`) + matching overhead cane loft (`loftA`), and Plan B master bath door (`mbath2`) all match the walnut-and-cane wardrobe design as one continuous unit.
 - Plan B walk-in: walnut-and-cane pocket door that slides into the wardrobe end; the 5" wall end between door and wardrobe is removed (owner to confirm it is blockwork, not RCC).
 - Kitchen (both plans): one 7'1" counter, oven removed (converted to 3 deep storage drawers under the hob), symmetrical fluted-glass upper cabinets, countertop microwave on the dry end of the sink platform.
-- Plan B: jhula centered in the 9'0" living hall; aquarium tower moved beside the fluted TV wall for wide clearance.
+- Plan B: jhula centered in the 9'0" living hall.
+- Living room (2026-12-29): 10'6" sofa on the front-door wall under the walnut feature wall with the round art; TV and floating console on the linen arch wall beside the bedroom door; 2 ft coffee table.
+- Aquarium partition (`P.tankWall`, item id `unit`): 3'11" see-through tank with open shelves above, between the front door and the dining table. It replaced the bar + aquarium tower; the entrance console is back.
 - Master bath restyle (both plans): sand-terrazzo walls, floating oak vanity with stone vessel basin, oval backlit mirror, brass walk-in shower with long lit niche, round jute rug, rattan pendant, wall-hung WC with brass flush plate only (`ni1` and `olive1` removed).
 - Guest bedroom (both plans): low corner minimal-wood cream plaster platform daybed (`6'10½" × 3'4"`, top flush at `1'5¾"` with the window sill) tucked into the south-east corner with a pull-out trundle guest bed below (`6'3" × 3'0"`), soft sage-green throw, block-print Roman blind, side tables and old wooden headboard removed.
 
